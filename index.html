@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0sIio/OZA8YnYI5inIiJyU4IZSRdhIe0htqd7S2F0cc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+c6O38nmkjec7dvhgMV+Jm+0IIZ+x+9HvGxgg2R4fAc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Schreiben üben zwischen den Linien – Druckschrift, Silbenbögen und Schwungübungen für Klasse 1 und 2.">
@@ -370,6 +370,40 @@ details.fold[open] summary::after { content: "▴"; }
 .pop { animation: popc .7s ease; transform-box: fill-box; transform-origin: center bottom; }
 @keyframes popc { 40% { transform: scale(1.25); } }
 @media (prefers-reduced-motion: reduce) { .tmap *, .map-lino * { animation: none !important; } }
+/* Linienhaus: Stockwerk aufleuchten, Buchstaben markieren */
+.bandflash { animation: bandflash 1.6s ease-in-out forwards; pointer-events: none; }
+@keyframes bandflash { 0% { opacity: 0; } 25% { opacity: .85; } 60% { opacity: .6; } 100% { opacity: 0; } }
+.ink-model g.mark path { animation: markL 1.4s ease-in-out; }
+.ink-model g.mark .dot { animation: markD 1.4s ease-in-out; }
+@keyframes markL { 20%, 70% { stroke: #1f63d1; stroke-width: 16; } }
+@keyframes markD { 20%, 70% { fill: #1f63d1; } }
+.floorbtn { font-size: 1.05rem; padding: 10px 18px; }
+.hint-small { color: var(--muted); font-size: .92rem; margin-top: 6px; }
+/* Ton-Knopf auf der Startseite */
+.home-top { display: flex; justify-content: flex-end; padding-top: 12px; }
+.mutebtn { border: 2px solid #eadfca; background: #fff; border-radius: 999px; padding: 8px 14px; font-size: 1.3rem; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 3px 0 #e2d6bf; }
+.mutebtn span { font: 700 .95rem "Nunito", sans-serif; }
+.mutebtn.off { background: #fff1d6; border-color: #f2c26b; }
+.home-hero { padding-top: 8px !important; }
+.pad.reveal { animation: viewIn .5s ease; }
+.navbtn { border: 2px solid #eadfca; background: #fff; border-radius: 14px; height: 46px; padding: 0 12px; font-size: 1.3rem; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 0 #e2d6bf; flex: none; }
+.navbtn span { font: 700 .9rem "Nunito", sans-serif; }
+@media (max-width: 380px) { .navbtn span { display: none; } }
+.lmark { cursor: pointer; }
+.lm-t { font: 800 10px "Nunito", sans-serif; fill: #5b3a1a; }
+.lm-swing { animation: swingLM 2.6s ease-in-out infinite; transform-origin: 0 -61px; }
+@keyframes swingLM { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+.lm-flame { animation: flame .35s ease-in-out infinite alternate; transform-origin: 0 -10px; }
+@keyframes flame { to { transform: scaleY(1.35); } }
+.lm-fish { animation: fish 3s ease-in-out infinite; }
+@keyframes fish { 0%, 60%, 100% { transform: translateY(14px); opacity: 0; } 70% { opacity: 1; } 80% { transform: translateY(-4px); opacity: 1; } 90% { opacity: 0; } }
+.lm-plane { animation: bob 2.8s ease-in-out infinite; }
+.lm-prop { animation: prop .25s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes prop { 50% { transform: scaleY(.2); } }
+.lm-light { animation: light 1.6s ease-in-out infinite; }
+@keyframes light { 50% { fill: #fff3a8; } }
+.marks { transition: opacity .25s; } .marks.hide { opacity: 0; }
+.marks .resume { fill: none; stroke: #1f63d1; stroke-width: 4; stroke-dasharray: 5 5; transform-box: fill-box; transform-origin: center; animation: pulse 1.3s ease-in-out infinite; }
 
 </style>
 </head>
@@ -377,7 +411,8 @@ details.fold[open] summary::after { content: "▴"; }
 <div id="app"><div id="view"></div></div><div id="print"></div>
 <script>
 "use strict";
-const VOICE = new Set(["0024cdd0", "008b9095", "00b3fddb", "00b42718", "014f841a", "014fa593", "01d3d838", "021f2d3c", "02bad5bf", "037e5ccf", "038b8a92", "03f5e82b", "03fa163f", "03fbfaa6", "045e9772", "04613227", "0467cc9d", "051e9c0d", "05a373e6", "05ab40bd", "05c25a7b", "05ed79b3", "062b26cf", "065a2de1", "06e009de", "06e05da5", "06eaa224", "06fa361f", "078c062e", "080c65cf", "083c161e", "08417438", "08b34573", "08b9e0d8", "09564548", "09c09e30", "0a20a972", "0a40a608", "0a49e494", "0a7cf250", "0abc220d", "0b185ab6", "0b53a134", "0b5560b3", "0b9b7702", "0bdae1e6", "0be0fc8e", "0c67f3be", "0c8373af", "0cace23e", "0cad1b31", "0cfdd97f", "0d8b0a48", "0e27b6a6", "0e8bda85", "0f145984", "0f1e7386", "0fa3fc12", "107d7ee6", "10c2e603", "10d381a9", "10f46940", "11d88750", "1241a215", "125b0919", "12635179", "126befb6", "1325ded3", "135d030b", "144158b1", "14441db6", "144a4dcd", "148ee939", "14f35d0d", "151350d0", "1619dcff", "1649e94e", "167be79e", "170a9486", "173ea552", "174ad0e8", "1784ad5d", "17b166f3", "18155e42", "182a3cd8", "18321af2", "18b9fe00", "18c6d5a7", "18fcbde1", "194e8365", "1983847a", "198c8282", "19db194d", "1a06d306", "1a56992f", "1a7bedea", "1abf3b4a", "1ad1a3fc", "1ae1aa96", "1c4a34eb", "1c51810d", "1c6bb383", "1ca0f1dc", "1d466696", "1e442c02", "1e80f2d5", "1f2ad6cc", "1f9f31d8", "1fb6c2c9", "209aba64", "20f39e45", "22246667", "22830f50", "22971e09", "239434a6", "2424df67", "24635a98", "24e4e55b", "257e429a", "2598b8a3", "25999158", "264365e8", "264f795b", "268f008c", "26dd8bb9", "275ab331", "279700f4", "28354dfe", "2850aa94", "287ac5f9", "289fa813", "2903162f", "298de0ee", "29babb33", "2be2e301", "2bfdf857", "2c2966b5", "2c61faa6", "2c8477ad", "2ca59a8b", "2d5da189", "2d8a1274", "2e8fcd6b", "2e97c007", "2ef50763", "2f15cea3", "2f99a116", "30074f09", "301e242f", "302a2d4e", "310d5162", "3169f847", "31979bf6", "319e10e5", "31b4557e", "31c34653", "31fc042b", "32b23a1a", "3361dfbb", "3366f049", "33706573", "33d92623", "345e8eea", "355af7f2", "363eb678", "36514326", "365fe622", "366adb0c", "3729862f", "373a69ee", "377438f5", "37c64df7", "37f58686", "382ba080", "38852978", "38a4a8e6", "38a97fbc", "39b26c5c", "3a0115ae", "3abd43d8", "3af50e73", "3b4a281a", "3b911f28", "3ba010f4", "3bcc3ecb", "3bd0bbf9", "3bdae214", "3bdd87ec", "3bf58cd2", "3bf88aba", "3c206dd9", "3c3246db", "3c453eb2", "3c520aa5", "3d0bb18e", "3d45c4b4", "3d47a264", "3d81be27", "3e08eb7c", "3e350a0b", "3e705b3f", "3ef9a784", "3fbcdd5f", "3fd53f73", "3fe20b66", "3feed759", "3ff5931e", "4031bd46", "407f2577", "40cc46aa", "40e8c8be", "411a658a", "41387a9e", "41eeda7f", "41f59644", "42026237", "4220774b", "422bb03e", "4231c06c", "4238b688", "423cf95f", "42454824", "4249c552", "42c0d21b", "42fcc4a6", "438a6d68", "44182bac", "4496c14d", "44a9af67", "44e67b40", "450190b2", "450e1f0e", "451470c9", "451a6bd6", "45485482", "458ad0fc", "45c5f1a7", "46676d7b", "468b7163", "46d54a78", "46f34503", "47069e49", "4717fc8c", "479ef6d7", "47af3901", "47cc51af", "47d0cedd", "47e217fe", "47e6952c", "47eee3f1", "481831f8", "4831c9de", "484ddb8f", "48545c20", "486366aa", "4867e3d8", "48734840", "48d54d9e", "4912c5d6", "492ad496", "49b5c27c", "49f34f12", "4a499e11", "4a60e24d", "4a6afa88", "4a734b66", "4ac56a3f", "4b865eb6", "4b9848fc", "4c208709", "4c31d02a", "4c3d091d", "4c4e523e", "4c52d5a8", "4c67ea24", "4c7e1ee1", "4cf38ce3", "4d064017", "4d4cb4d8", "4d7f0547", "4dae24d3", "4e2a1a8a", "4e49a45d", "4e54caa4", "500039aa", "501cbbbe", "504e588a", "50553805", "5066775f", "50d1f904", "50d561fe", "50f5cfb0", "50ff2768", "514eaf1a", "520ca431", "52a2aa0b", "52d0c466", "52ff2a8e", "535e079a", "53e6a810", "53ee2e8e", "542bcc94", "543659f0", "548d62f6", "54b4a4bc", "54c41ad4", "54ed01ca", "55181296", "570cac10", "57d5653b", "57dff297", "57f542a1", "5804c370", "58299449", "5836603c", "58547550", "58ae5384", "58c89b8d", "58ced086", "592cfa8c", "59cdb662", "59fa75eb", "5a2217a3", "5a6c579d", "5a806b0c", "5aae56aa", "5ad569f4", "5b112e0a", "5bd01aa2", "5bef036d", "5c00e2f2", "5c04c9bc", "5c0cb3ef", "5c1ccea2", "5c23d1c6", "5c3ae3b6", "5c3d224d", "5c47afa9", "5c51b509", "5c547b9c", "5dc4e914", "5dd4ab66", "5e0cb715", "5e2e5173", "5eae5cf6", "5ec9b6b0", "5ed56c66", "5f736a33", "5f91b742", "5f9b9c37", "5fceb60e", "5feb3822", "600d6b93", "602cf9cd", "6045e67c", "6051a78a", "605c5613", "60e9b0df", "61b5eee9", "61eb3b48", "6204d32e", "621cd814", "622e2135", "62366ffa", "62ade3a9", "634c3e7e", "63e0057b", "63f4fd27", "642712f0", "6428c8c1", "642e245b", "644b0a8b", "64548834", "6632d599", "6638d3e2", "6675eb68", "675ee84e", "67a194bb", "67caed35", "67e00bc7", "6822f1b4", "682e2aa7", "6847c28d", "68a5cbf0", "69658268", "6999b9e1", "69e2472e", "6a37bc60", "6bc1c56e", "6bd799a5", "6c6b4da1", "6cc82cac", "6d15d04b", "6db9f555", "6e7462d0", "6eb714ac", "6ebd7cc7", "6eedd012", "6f3d6792", "6f9f7d53", "70cb5b3f", "71030c30", "7142315c", "714b9716", "715dfbb7", "71cdcb2f", "71ec7113", "71fc4044", "729d8a78", "72bc5960", "72bea929", "736b3438", "7410b081", "745cad9f", "7471b3e6", "752d3ce5", "75a9e9c2", "75e6d9bc", "763b8424", "764ba833", "770b52ad", "77ccf260", "784e85ec", "78895e39", "796eec92", "79809424", "79a399e0", "79eb7451", "7a93b8d9", "7b1f7419", "7b9b4217", "7d34f334", "7d5791ac", "7d72ff52", "7d807485", "7da6ee41", "7dab6a5c", "7dc646fa", "7e694a22", "7ebd7174", "7edf6d58", "7f7a158b", "8029232a", "804cbc52", "8058b1c0", "805e33bb", "80f7cb96", "813f2eb1", "81afcb0c", "81dec91e", "82daddc4", "83347efc", "836cf307", "83769690", "83813191", "83a0ca01", "8426fdc8", "866f0109", "867e0a06", "86fc45dd", "87117c04", "8743d722", "88477100", "884b6554", "885392c5", "88e98f8d", "895ca328", "8998f1b7", "8a83826c", "8a840500", "8af5d1d2", "8b49dcee", "8bbb8d39", "8c202cfe", "8c6f0a7b", "8d4b4cd6", "8dfac2ac", "8e0b43d4", "8e4de15a", "8ef0138e", "8f626b06", "8f9890e6", "8f9f0d2f", "8ffd7f9b", "906e6426", "90738df5", "90c691bd", "91052cc9", "910e1f4a", "91147e5b", "91152ccf", "91399241", "91a75af3", "91d174af", "91dd0593", "920f08cd", "920fa79a", "9252b529", "92758508", "92e0fa81", "93d55b20", "944b7ef7", "945092fe", "94d159c8", "94f355d8", "950f762a", "9510bfe6", "954288df", "95cc877b", "95d72015", "964faba0", "96535cba", "973ca62b", "97949b77", "9844e0fe", "98c9fc9a", "9953d644", "99f5743f", "9aa44385", "9b5879a8", "9b703d84", "9bd83a70", "9c439a3e", "9c651331", "9dff1f55", "9e11be1b", "9e1d9a04", "9e7a10ac", "9efa9d9c", "9f0bd91e", "9f7626b9", "9f85abd7", "a026ee2f", "a064a7c4", "a101c840", "a1283f7f", "a13924b0", "a1f32769", "a2968898", "a323a8de", "a35f9289", "a363e6e2", "a36bee83", "a394e31f", "a418e64f", "a43a5373", "a487b72c", "a5005788", "a52129b3", "a56c9a99", "a5a10c0a", "a62cf6ca", "a718e1b6", "a7fc5a40", "a86407f5", "a8b0a7f1", "a8f37d44", "a8f7477c", "a912bc97", "a9bd6736", "aa7202b8", "aa72d75d", "aa7524b1", "ab0306fc", "ab726105", "ac430f0d", "ac8c1335", "ac92ea89", "ad272290", "ad3653ab", "adbcff4b", "addaa161", "ae18661e", "af1eb64b", "af3341c3", "af4cf495", "af52e230", "af803873", "af8b745c", "af9710c3", "afe44c72", "b008675c", "b00ff800", "b0b5a12d", "b0f47445", "b121117e", "b1da2fb3", "b2106d2a", "b276557e", "b2a88b28", "b2bc6a43", "b2d2b9ca", "b3385bb7", "b3499583", "b37b3df7", "b389bf08", "b42c0ebf", "b432cf4f", "b49d63bc", "b4bfde41", "b5029ab2", "b5038273", "b532f28f", "b5a93dda", "b651af7e", "b66d8625", "b67d8e32", "b68af5bb", "b6d15e33", "b70164ba", "b7f756ef", "b7fae597", "b8003c9c", "b8575cbf", "b8db380c", "b99fc926", "bab43184", "bae62e25", "baff8392", "bb268eca", "bb307305", "bbb4906d", "bbeb1c69", "bc6593a1", "bceec610", "bd30762b", "bd6ad175", "bd7b3de7", "bd7f6a74", "bdbc4e80", "be26fa6b", "be41c0df", "be5d2d24", "beb5fcb3", "bed8f94e", "bee6380d", "bf053490", "bf76eaa2", "bfa89643", "c0064a83", "c00bf080", "c0102739", "c0354917", "c0477ab8", "c0ad4d82", "c1076be7", "c15a8436", "c1c8eac7", "c208364d", "c2102a5f", "c2f537a5", "c362c7a9", "c3e9f4b6", "c3fdbeac", "c40bf6cc", "c4731f1a", "c4786ad3", "c4bc8f36", "c4bf57b9", "c4da6e99", "c531b83f", "c6c5414b", "c6e99ffa", "c702b708", "c70f6b73", "c72cb7d2", "c7869dbf", "c7878661", "c7d88d69", "c82ce0ef", "c84ee765", "c852c369", "c8e4a51a", "c98f4557", "ca0c003e", "ca89ba8a", "cae3e2bc", "caee1f2a", "cb295d06", "cb3c3e0a", "cb5505bd", "cb967dd5", "cbad5d91", "cbb420b5", "cbd17f42", "cbf377e9", "cc01b6ca", "cc0c0364", "cc271075", "cc2fb701", "cc4bc577", "cc63d4ea", "cc976e93", "cd577dce", "cd813a5e", "ce3e27c2", "cead624a", "cf04e5d0", "cf40fbe1", "cf6288a6", "cffcb8b1", "d1599170", "d15c0148", "d174cb4f", "d1c65f6b", "d2abbdea", "d2dfe9f3", "d2ee57e4", "d2f18685", "d347e508", "d37d7475", "d3b008b9", "d3fdd7dc", "d4479a34", "d463489c", "d478913d", "d4ad6bbc", "d51c9144", "d5ad6d4f", "d6663302", "d6708ecf", "d69804ed", "d6ebd410", "d73f5028", "d81ada5d", "d83d75b3", "d92c3c1a", "d93dc430", "d97010e1", "d9821877", "d98b0d4a", "da48ad3c", "da86bba8", "dabac954", "dac9481a", "dae0b446", "dae16c67", "db0bade6", "db1d2098", "db75db2a", "db7d196a", "dbc1fe4a", "dc971c73", "dd146306", "dd30b69d", "dd7ac74b", "ddacda69", "de4e1f6f", "dec9d8b5", "df5460b9", "df86435b", "e04f742d", "e0873510", "e18ac923", "e252cbf2", "e2f41904", "e41ab354", "e44818c7", "e44b21d7", "e4d2280e", "e5165696", "e54bdabf", "e5b37236", "e5e4dc63", "e7e6b5a1", "e825b612", "e8916726", "e9684b64", "ea72d64d", "ea867f6c", "eaabc6c6", "ead4697b", "eb5d172b", "eba397fe", "ec2c3756", "ec4988dc", "eda1868c", "ee3235d4", "f004429a", "f026197a", "f0a69589", "f125a721", "f1dc7293", "f1f8f27b", "f20f1b6a", "f2574736", "f295bc8c", "f2cc4df4", "f3165cfe", "f3fe05dd", "f4151d69", "f43c6da5", "f480c049", "f54014b7", "f6b27ed0", "f6df0c74", "f6e3bee8", "f757effd", "f7c152d2", "f7cc7f71", "f85204dc", "f98590b1", "f9a0aead", "f9d527ca", "fa42137e", "fa6bc643", "fade0d6c", "fb0ced6b", "fb1264c2", "fbb43a06", "fca49e1a", "fd2ac892", "fd48705a", "fe0d6dbe", "fe8a2af4", "fe98ac0d", "fecf7077", "ff835f38", "ff884f0c"]);
+const VOICE = new Set(["0024cdd0", "008b9095", "00b3fddb", "00b42718", "014f841a", "014fa593", "01d3d838", "021f2d3c", "02bad5bf", "037e5ccf", "038b8a92", "03f5e82b", "03fa163f", "03fbfaa6", "045e9772", "04613227", "0467cc9d", "051e9c0d", "05a373e6", "05ab40bd", "05c25a7b", "05ed79b3", "062b26cf", "065a2de1", "06e009de", "06e05da5", "06eaa224", "06fa361f", "078c062e", "080c65cf", "083c161e", "08417438", "08b34573", "08b9e0d8", "09564548", "09c09e30", "0a20a972", "0a40a608", "0a49e494", "0a7cf250", "0abc220d", "0b185ab6", "0b53a134", "0b5560b3", "0b9b7702", "0bdae1e6", "0be0fc8e", "0c67f3be", "0c8373af", "0cace23e", "0cad1b31", "0caecdda", "0cfdd97f", "0d8b0a48", "0e27b6a6", "0e8bda85", "0f145984", "0f1e7386", "0fa3fc12", "107d7ee6", "10c2e603", "10d381a9", "10f46940", "11d88750", "1241a215", "125b0919", "12635179", "126befb6", "1325ded3", "135d030b", "144158b1", "14441db6", "144a4dcd", "148ee939", "14f35d0d", "151350d0", "1619dcff", "1649e94e", "167be79e", "170a9486", "173ea552", "174ad0e8", "1784ad5d", "17b166f3", "18155e42", "182a3cd8", "18321af2", "18b9fe00", "18c6d5a7", "18fcbde1", "194e8365", "1983847a", "198c8282", "19db194d", "1a06d306", "1a56992f", "1a7bedea", "1abf3b4a", "1ad1a3fc", "1ae1aa96", "1c4a34eb", "1c51810d", "1c6bb383", "1ca0f1dc", "1d466696", "1e336e5b", "1e442c02", "1e80f2d5", "1f2ad6cc", "1f9f31d8", "1fb6c2c9", "209aba64", "20f39e45", "22246667", "22830f50", "22971e09", "239434a6", "2424df67", "24635a98", "24e4e55b", "257e429a", "2598b8a3", "25999158", "264365e8", "264f795b", "268f008c", "26dd8bb9", "275ab331", "279700f4", "28354dfe", "2850aa94", "287ac5f9", "289fa813", "2903162f", "298de0ee", "29babb33", "2be2e301", "2bfdf857", "2c296325", "2c2966b5", "2c61faa6", "2c8477ad", "2ca59a8b", "2d5da189", "2d8a1274", "2defcbf7", "2e8fcd6b", "2e97c007", "2ef50763", "2f15cea3", "2f99a116", "30074f09", "301e242f", "302a2d4e", "310d5162", "3169f847", "31979bf6", "319e10e5", "31b4557e", "31c34653", "31fc042b", "32b23a1a", "3361dfbb", "3366f049", "33706573", "33d92623", "345e8eea", "355af7f2", "363eb678", "36514326", "365fe622", "366adb0c", "3729862f", "373a69ee", "377438f5", "37c64df7", "37f58686", "382ba080", "38852978", "38a4a8e6", "38a97fbc", "39b26c5c", "3a0115ae", "3abd43d8", "3af50e73", "3b4a281a", "3b911f28", "3ba010f4", "3bcc3ecb", "3bd0bbf9", "3bdae214", "3bdd87ec", "3bf58cd2", "3bf88aba", "3c206dd9", "3c3246db", "3c453eb2", "3c520aa5", "3ca5fef2", "3d0bb18e", "3d45c4b4", "3d47a264", "3d81be27", "3e08eb7c", "3e350a0b", "3e705b3f", "3ef9a784", "3fbcdd5f", "3fd53f73", "3fe20b66", "3feed759", "3ff5931e", "4031bd46", "407f2577", "4095e2ae", "40cc46aa", "40e8c8be", "411a658a", "41387a9e", "41eeda7f", "41f59644", "42026237", "4220774b", "422bb03e", "4231c06c", "4238b688", "423cf95f", "42454824", "4249c552", "42c0d21b", "42fcc4a6", "433714e8", "438a6d68", "43a799cd", "44182bac", "4496c14d", "44a9af67", "44e67b40", "450190b2", "450e1f0e", "451470c9", "451a6bd6", "45485482", "458ad0fc", "45c5f1a7", "46676d7b", "468b7163", "46d54a78", "46f34503", "47069e49", "4717fc8c", "479ef6d7", "47af3901", "47cc51af", "47d0cedd", "47e217fe", "47e6952c", "47eee3f1", "481831f8", "4831c9de", "484ddb8f", "48545c20", "486366aa", "4867e3d8", "48734840", "48d54d9e", "4912c5d6", "492ad496", "49b5c27c", "49f34f12", "4a499e11", "4a60e24d", "4a6afa88", "4a734b66", "4ac56a3f", "4b865eb6", "4b9848fc", "4c208709", "4c31d02a", "4c3d091d", "4c4e523e", "4c52d5a8", "4c67ea24", "4c7e1ee1", "4cf38ce3", "4d064017", "4d4cb4d8", "4d7f0547", "4dae24d3", "4e2a1a8a", "4e49a45d", "4e54caa4", "4e606768", "500039aa", "501cbbbe", "504e588a", "50553805", "5066775f", "508e6248", "50d1f904", "50d561fe", "50f5cfb0", "50ff2768", "514eaf1a", "520ca431", "52a2aa0b", "52d0c466", "52ff2a8e", "535e079a", "53e6a810", "53ee2e8e", "542bcc94", "543659f0", "548d62f6", "54b4a4bc", "54c41ad4", "54ed01ca", "55181296", "570cac10", "571afabe", "57d5653b", "57dff297", "57f542a1", "5804c370", "58299449", "5836603c", "58547550", "58ae5384", "58c89b8d", "58ced086", "592cfa8c", "59cdb662", "59fa75eb", "5a2217a3", "5a6c579d", "5a806b0c", "5aae56aa", "5ad569f4", "5b112e0a", "5bd01aa2", "5bef036d", "5c00e2f2", "5c04c9bc", "5c0cb3ef", "5c1ccea2", "5c23d1c6", "5c3ae3b6", "5c3d224d", "5c47afa9", "5c51b509", "5c547b9c", "5dc4e914", "5dd4ab66", "5e0cb715", "5e2e5173", "5eae5cf6", "5ec9b6b0", "5ed56c66", "5f736a33", "5f91b742", "5f9b9c37", "5fceb60e", "5feb3822", "600d6b93", "602cf9cd", "6045e67c", "6051a78a", "605c5613", "60e9b0df", "61b5eee9", "61eb3b48", "6204d32e", "621cd814", "622e2135", "62366ffa", "62ade3a9", "634c3e7e", "63e0057b", "63f4fd27", "642712f0", "6428c8c1", "642e245b", "644b0a8b", "64548834", "6632d599", "6638d3e2", "6675eb68", "67283bf5", "675ee84e", "67a194bb", "67caed35", "67e00bc7", "6822f1b4", "682e2aa7", "6847c28d", "68a5cbf0", "69658268", "6999b9e1", "69e2472e", "6a37bc60", "6bc1c56e", "6bd799a5", "6c6b4da1", "6cc82cac", "6d15d04b", "6db9f555", "6e7462d0", "6eb714ac", "6ebd7cc7", "6eedd012", "6f3d6792", "6f9f7d53", "70cb5b3f", "71030c30", "7142315c", "714b9716", "715dfbb7", "71cdcb2f", "71ec7113", "71fc4044", "729d8a78", "72bc5960", "72bea929", "736b3438", "7410b081", "745cad9f", "7471b3e6", "749cac31", "752d3ce5", "75a9e9c2", "75e6d9bc", "763b8424", "764ba833", "770b52ad", "77ccf260", "784e85ec", "78895e39", "796eec92", "79809424", "79a399e0", "79eb7451", "7a93b8d9", "7b1f7419", "7b9b4217", "7d34f334", "7d5791ac", "7d72ff52", "7d807485", "7da6ee41", "7dab6a5c", "7dc646fa", "7e694a22", "7ebd7174", "7edf6d58", "7edfc0b8", "7f7a158b", "8029232a", "804cbc52", "8058b1c0", "805e33bb", "80f64561", "80f7cb96", "813f2eb1", "81afcb0c", "81dec91e", "82daddc4", "83347efc", "836cf307", "83769690", "83813191", "83a0ca01", "8426fdc8", "866f0109", "867e0a06", "86fc45dd", "87117c04", "8743d722", "88477100", "884b6554", "885392c5", "88e98f8d", "895ca328", "8998f1b7", "8a83826c", "8a840500", "8af5d1d2", "8b49dcee", "8bbb8d39", "8c202cfe", "8c6f0a7b", "8d4b4cd6", "8dfac2ac", "8e0b43d4", "8e4de15a", "8ef0138e", "8f0d1277", "8f626b06", "8f9890e6", "8f9f0d2f", "8ffd7f9b", "906e6426", "90738df5", "90c691bd", "91052cc9", "910e1f4a", "91147e5b", "91152ccf", "91399241", "91a75af3", "91d174af", "91dd0593", "920f08cd", "920fa79a", "9252b529", "92758508", "92e0fa81", "93d55b20", "944b7ef7", "945092fe", "94d159c8", "94f355d8", "950f762a", "9510bfe6", "954288df", "95cc877b", "95d72015", "964faba0", "96535cba", "973ca62b", "97949b77", "9844e0fe", "98c9fc9a", "9953d644", "99f5743f", "9aa44385", "9b5879a8", "9b703d84", "9bd83a70", "9c439a3e", "9c651331", "9dff1f55", "9e11be1b", "9e1d9a04", "9e7a10ac", "9efa9d9c", "9f0bd91e", "9f7626b9", "9f85abd7", "a026ee2f", "a064a7c4", "a101c840", "a1283f7f", "a13924b0", "a1f32769", "a2083e27", "a2968898", "a323a8de", "a35f9289", "a363e6e2", "a36bee83", "a394e31f", "a3cade5a", "a418e64f", "a43a5373", "a487b72c", "a5005788", "a52129b3", "a56c9a99", "a5a10c0a", "a62cf6ca", "a718e1b6", "a7fc5a40", "a86407f5", "a8b0a7f1", "a8f37d44", "a8f7477c", "a912bc97", "a9bd6736", "aa7202b8", "aa72d75d", "aa7524b1", "ab0306fc", "ab726105", "ac430f0d", "ac8c1335", "ac92ea89", "ad272290", "ad3653ab", "adbcff4b", "addaa161", "ae18661e", "af1eb64b", "af3341c3", "af4cf495", "af52e230", "af803873", "af8b745c", "af9710c3", "afe44c72", "b008675c", "b00ff800", "b0b5a12d", "b0d51a1c", "b0f47445", "b121117e", "b1da2fb3", "b2106d2a", "b276557e", "b2a88b28", "b2bc6a43", "b2d2b9ca", "b2fcb9eb", "b3385bb7", "b3499583", "b37b3df7", "b389bf08", "b42c0ebf", "b432cf4f", "b49d63bc", "b4bfde41", "b5029ab2", "b5038273", "b532f28f", "b5a93dda", "b651af7e", "b66d8625", "b67d8e32", "b68af5bb", "b6d15e33", "b70164ba", "b7f756ef", "b7fae597", "b8003c9c", "b8575cbf", "b8db380c", "b99fc926", "bab43184", "bae62e25", "baff8392", "bb268eca", "bb307305", "bbb4906d", "bbc9f623", "bbeb1c69", "bc6593a1", "bceec610", "bd30762b", "bd6ad175", "bd7b3de7", "bd7f6a74", "bdbc4e80", "be26fa6b", "be41c0df", "be5d2d24", "beb5fcb3", "bed8f94e", "bee6380d", "bf053490", "bf76eaa2", "bfa89643", "c0064a83", "c00bf080", "c0102739", "c0354917", "c0477ab8", "c0ad4d82", "c1076be7", "c15a8436", "c1c8eac7", "c208364d", "c2102a5f", "c2f537a5", "c362c7a9", "c3e9f4b6", "c3fdbeac", "c40bf6cc", "c4731f1a", "c4786ad3", "c4bc8f36", "c4bf57b9", "c4da6e99", "c531b83f", "c6c5414b", "c6e99ffa", "c702b708", "c70f6b73", "c72cb7d2", "c7869dbf", "c7878661", "c7d88d69", "c82ce0ef", "c84ee765", "c852c369", "c8e4a51a", "c98f4557", "ca0c003e", "ca89ba8a", "cae3e2bc", "caee1f2a", "cb295d06", "cb3c3e0a", "cb5505bd", "cb967dd5", "cbad5d91", "cbb420b5", "cbd17f42", "cbf377e9", "cc01b6ca", "cc0c0364", "cc271075", "cc2fb701", "cc4bc577", "cc63d4ea", "cc976e93", "cd577dce", "cd813a5e", "ce3e27c2", "cead624a", "cf04e5d0", "cf40fbe1", "cf6288a6", "cffcb8b1", "d1599170", "d15c0148", "d174cb4f", "d1c65f6b", "d2abbdea", "d2dfe9f3", "d2ee57e4", "d2f18685", "d347e508", "d37d7475", "d3b008b9", "d3fdd7dc", "d4479a34", "d463489c", "d478913d", "d4ad6bbc", "d4d35222", "d51c9144", "d5ad6d4f", "d6663302", "d6708ecf", "d69804ed", "d6ebd410", "d73f5028", "d81ada5d", "d83d75b3", "d92c3c1a", "d93dc430", "d97010e1", "d9821877", "d98b0d4a", "da48ad3c", "da86bba8", "dabac954", "dac9481a", "dae0b446", "dae16c67", "db0bade6", "db1d2098", "db75db2a", "db7d196a", "dbc1fe4a", "dc971c73", "dd146306", "dd30b69d", "dd7ac74b", "ddacda69", "de4e1f6f", "dec9d8b5", "df5460b9", "df86435b", "e04f742d", "e0873510", "e18ac923", "e252cbf2", "e2f41904", "e41ab354", "e44818c7", "e44b21d7", "e4d2280e", "e5165696", "e54bdabf", "e5b37236", "e5e4dc63", "e7e6b5a1", "e825b612", "e8916726", "e9684b64", "ea72d64d", "ea867f6c", "eaabc6c6", "ead4697b", "eb5d172b", "eba397fe", "ec2c3756", "ec4988dc", "eda1868c", "ee3235d4", "f004429a", "f026197a", "f0a69589", "f125a721", "f1dc7293", "f1f8f27b", "f20f1b6a", "f2574736", "f295bc8c", "f2cc4df4", "f3165cfe", "f3fe05dd", "f4151d69", "f43c6da5", "f480c049", "f54014b7", "f6b27ed0", "f6df0c74", "f6e3bee8", "f757effd", "f7c152d2", "f7cc7f71", "f85204dc", "f98590b1", "f9a0aead", "f9d527ca", "fa42137e", "fa6bc643", "fade0d6c", "fb0ced6b", "fb1264c2", "fbb43a06", "fca49e1a", "fd2ac892", "fd48705a", "fe0d6dbe", "fe8a2af4", "fe98ac0d", "fecf7077", "ff835f38", "ff884f0c"]);
+const SYNC_DATA = {"43a799cd": [["Das", 0, 0.24], ["ist", 0.32, 0.48], ["das", 0.56, 0.64], ["Dach.", 0.72, 1.12], ["Bis", 1.52, 1.68], ["hier", 1.72, 1.92], ["oben", 2, 2.24], ["gehen", 2.32, 2.48], ["die", 2.56, 2.64], ["großen", 2.72, 3.04], ["Buchstaben", 3.12, 3.76], ["und", 4, 4.16], ["Buchstaben", 4.24, 4.8], ["wie", 4.88, 5.12], ["b,", 5.36, 6], ["d", 6.16, 6.32], ["und", 6.56, 6.72], ["l.", 6.88, 7.44]], "72bea929": [["Die", 0, 0.16], ["kleinen", 0.24, 0.56], ["Buchstaben", 0.64, 1.28], ["a,", 1.52, 1.92], ["m", 2.08, 2.32], ["und", 2.4, 2.56], ["o", 2.72, 2.96], ["wohnen", 3.2, 3.52], ["nur", 3.6, 3.76], ["im", 3.84, 4], ["Erdgeschoss.", 4.08, 5.04], ["Große", 5.28, 5.6], ["Buchstaben", 5.68, 6.32], ["und", 6.4, 6.56], ["Buchstaben", 6.72, 7.28], ["wie", 7.36, 7.52], ["b,", 7.68, 8.16], ["d", 8.32, 8.56], ["und", 8.64, 8.8], ["l", 8.96, 9.2], ["gehen", 9.44, 9.6], ["bis", 9.68, 9.84], ["ins", 9.96, 10.08], ["Dach.", 10.12, 10.64], ["Die", 10.88, 10.96], ["Buchstaben", 11.04, 11.68], ["g,", 11.92, 12.4], ["j,", 12.56, 13.04], ["p,", 13.2, 13.6], ["q", 13.76, 14], ["und", 14.08, 14.24], ["y", 14.32, 14.88], ["gehen", 15.12, 15.28], ["in", 15.36, 15.44], ["den", 15.52, 15.6], ["Keller.", 15.68, 16.32]], "80f64561": [["Das", 0, 0.24], ["ist", 0.32, 0.4], ["das", 0.48, 0.64], ["Erdgeschoss.", 0.72, 1.6], ["Hier", 1.76, 1.92], ["wohnen", 2, 2.32], ["alle", 2.4, 2.64], ["Buchstaben.", 2.72, 3.76], ["Die", 3.8, 3.84], ["kleinen", 3.92, 4.32], ["a,", 4.48, 4.96], ["m", 5.04, 5.28], ["und", 5.36, 5.52], ["o", 5.68, 5.84], ["wohnen", 6.08, 6.4], ["nur", 6.48, 6.72], ["hier.", 6.76, 7.28]], "8f0d1277": [["Das", 0, 0.24], ["ist", 0.32, 0.4], ["der", 0.44, 0.48], ["Keller.", 0.64, 1.24], ["Hier", 1.44, 1.6], ["hinunter", 1.72, 2.08], ["gehen", 2.16, 2.4], ["Buchstaben", 2.48, 3.12], ["wie", 3.2, 3.36], ["g", 3.52, 3.84], ["und", 4.08, 4.24], ["p.", 4.4, 5.04]], "a52129b3": [["Das", 0, 0.24], ["ist", 0.32, 0.4], ["das", 0.48, 0.64], ["Linienhaus.", 0.72, 1.72], ["Oben", 1.92, 2.16], ["ist", 2.24, 2.4], ["das", 2.48, 2.56], ["Dach,", 2.64, 3.2], ["in", 3.24, 3.28], ["der", 3.36, 3.44], ["Mitte", 3.52, 3.76], ["das", 3.84, 3.92], ["Erdgeschoss", 4, 4.72], ["und", 4.8, 5.04], ["unten", 5.2, 5.52], ["der", 5.6, 5.68], ["Keller.", 5.76, 6.48]]};
 /* =====================================================================
    ZWISCHEN DEN ZEILEN – Grundbausteine
    DOM-Helfer, Speicher, Töne, Vorlesen (Aufnahme oder Browser-Stimme), Navigation
@@ -468,7 +503,13 @@ function stopSpeech() {
 }
 /* Aufnahme über Web Audio abspielen: der Audio-Kanal wird beim ersten Antippen freigeschaltet und darf
    danach auch mehrere Aufnahmen hintereinander spielen (sonst blockieren Tablets/Handys die zweite) */
-async function playClip(k, myToken) {
+/* Wort-Zeitmarken einiger Aufnahmen (beim Bauen aus voice/<hash>.json): [[Wort, Start, Ende], …] */
+const SYNC = typeof SYNC_DATA !== "undefined" ? SYNC_DATA : {};
+const normWord = w => String(w).toLowerCase().replace(/[^a-zäöüß]/g, "");
+function cueWords(k, onWord, myToken) {
+  (SYNC[k] || []).forEach(([w, t], i) => setTimeout(() => { if (myToken === speakToken) onWord(i, w); }, t * 1000));
+}
+async function playClip(k, myToken, onWord) {
   const c = ac(); if (!c) throw new Error("kein Audio");
   let b = clipBuf[k];
   if (!b) { const r = await fetch("voice/" + k + ".mp3"); if (!r.ok) throw new Error("fehlt"); b = clipBuf[k] = await c.decodeAudioData(await r.arrayBuffer()); }
@@ -477,12 +518,13 @@ async function playClip(k, myToken) {
     const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = Math.min(1, S.volume / 100);
     src.connect(g); g.connect(c.destination); voiceSrc = src;
     src.onended = res; src.start();
+    if (onWord) cueWords(k, onWord, myToken);
     setTimeout(res, b.duration * 1000 + 1200);   // Sicherheitsnetz, falls der Kanal noch gesperrt ist
   });
 }
 /* Browser-Stimme: Silbentrenner als kleine Pausen sprechen */
 const sayable = t => String(t).replace(/\s*–\s*/g, ", ").replace(/…/g, ", ");
-function speakOne(text, rate = 0.9) {
+function speakOne(text, rate = 0.9, onWord) {
   return new Promise(res => {
     if (!S.sound || !text) return res();
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
@@ -491,7 +533,9 @@ function speakOne(text, rate = 0.9) {
         if (!window.speechSynthesis) return fin();
         const u = new SpeechSynthesisUtterance(sayable(text)); u.lang = "de-DE"; u.rate = rate; u.volume = S.volume / 100;
         const de = speechSynthesis.getVoices().find(v => /^de/i.test(v.lang)); if (de) u.voice = de;
-        u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
+        u.onend = fin; u.onerror = fin;
+        if (onWord) { const words = String(text).split(/\s+/), my = speakToken; u.onboundary = e => { if (e.name && e.name !== "word" || my !== speakToken) return; const i = String(text).slice(0, e.charIndex).split(/\s+/).filter(Boolean).length; onWord(i, words[i] || ""); }; }
+        speechSynthesis.speak(u);
         setTimeout(fin, 1500 + String(text).length * 120);
       } catch (e) { fin(); }
     };
@@ -500,14 +544,16 @@ function speakOne(text, rate = 0.9) {
       // 1. Web Audio, 2. Audio-Element, 3. erst wenn die Aufnahme gar nicht lädt: Gerätestimme
       const html = () => {
         const a = new Audio("voice/" + k + ".mp3"); voiceAudio = a; a.volume = Math.min(1, S.volume / 100);
-        a.onended = fin; a.onerror = browser;
+        a.onended = fin; a.onerror = browser; if (onWord) a.onplaying = () => cueWords(k, onWord, speakToken);
         const p = a.play(); if (p && p.catch) p.catch(err => (err && err.name === "NotAllowedError") ? fin() : browser());
       };
-      playClip(k, speakToken).then(fin, html);
+      playClip(k, speakToken, onWord).then(fin, html);
     } else browser();
   });
 }
 async function speakSeq(list) { stopSpeech(); const my = speakToken; for (const t of list) { if (my !== speakToken) return false; await speakOne(t); } return my === speakToken; }
+/* einen Text sprechen und bei jedem Wort onWord(index, wort) aufrufen (z. B. zum Markieren) */
+function speakCue(text, onWord) { stopSpeech(); return speakOne(text, 0.9, onWord); }
 function speak(...texts) { return speakSeq(texts.flat().filter(Boolean)); }
 /* automatisch vorlesen (abschaltbar), z. B. Aufgabenstellung beim Öffnen */
 function autoSay(...texts) { if (S.autoread) return speak(...texts); return Promise.resolve(); }
@@ -564,7 +610,9 @@ function topbar(title, opts = {}) {
   return h("div", { class: "topbar" },
     h("button", { class: "iconbtn", "aria-label": "Zurück", onclick: opts.onBack || back }, "‹"),
     h("div", { class: "tb-title" }, title),
-    opts.right || h("button", { class: "iconbtn", "aria-label": "Übersicht", onclick: () => go(AREA.cur === "adults" ? "adults" : "kids") }, "🏠"));
+    opts.right || (AREA.cur === "adults"
+      ? h("button", { class: "navbtn", "aria-label": "Zur Übersicht", onclick: () => go("adults") }, "📋", h("span", null, "Übersicht"))
+      : h("button", { class: "navbtn", "aria-label": "Zur Insel", onclick: () => go("kids") }, "🗺️", h("span", null, "Insel"))));
 }
 
 /* kleine Einblendung */
@@ -923,21 +971,24 @@ class Pad {
   }
   /* Startpunkt, Nummer und Pfeil des aktuellen Strichs */
   drawMarks(c) {
-    const m = c.markG; if (!m) return; m.innerHTML = "";
+    const m = c.markG; if (!m) return; m.innerHTML = ""; m.classList.remove("hide");
     if (c.done) return;
     const big = c.mode === "track";
     c.g.strokes.forEach((s, i) => {
       if (i < c.si) return;
       const p = s.pts[0];
-      if (i === c.si) {
+      if (i === c.si && c.prog > 0 && !s.dot) {
+        // schon angefangen: nur ein schmaler Ring „hier weiter“, kein neuer Startpunkt
+        const q = s.pts[c.prog];
+        m.appendChild(sv("circle", { cx: q[0], cy: q[1], r: big ? 15 : 10, class: "resume" }));
+      } else if (i === c.si) {
         if (!s.dot && s.pts.length > 6) {
           const k = Math.min(s.pts.length - 1, big ? 13 : 10), a = tangentAngle(s.pts, k), q = s.pts[k];
           const sz = big ? 15 : 10;
           m.appendChild(sv("path", { d: `M${-sz} ${-sz * 0.8} L${sz} 0 L${-sz} ${sz * 0.8} Z`, class: "arrow", transform: `translate(${q[0]} ${q[1]}) rotate(${a})` }));
         }
-        const resume = c.prog > 0 && !s.dot ? s.pts[c.prog] : p;
-        m.appendChild(sv("circle", { cx: resume[0], cy: resume[1], r: big ? 17 : 11, class: "start pulse" }));
-        if (big && c.prog === 0) m.appendChild(sv("text", { x: p[0], y: p[1] + 7, class: "snum" }, String(i + 1)));
+        m.appendChild(sv("circle", { cx: p[0], cy: p[1], r: big ? 17 : 11, class: "start pulse" }));
+        if (big) m.appendChild(sv("text", { x: p[0], y: p[1] + 7, class: "snum" }, String(i + 1)));
       } else if (big) {
         m.appendChild(sv("circle", { cx: p[0], cy: p[1], r: 12, class: "start later" }));
         m.appendChild(sv("text", { x: p[0], y: p[1] + 6, class: "snum small" }, String(i + 1)));
@@ -1053,6 +1104,7 @@ class Pad {
     for (let j = c.prog; j <= Math.min(c.prog + WIN, s.pts.length - 1); j++) { const d = Math.hypot(lx - s.pts[j][0], ly - s.pts[j][1]); if (d < bd) { bd = d; best = j; } }
     if (bd <= TRACK_TOL[c.mode]) {
       if (best > c.prog) { c.prog = best; c.progEls[c.si].setAttribute("d", ptsPath(s.pts.slice(0, c.prog + 1))); }
+      if (c.prog > 2 && c.markG && !c.markG.classList.contains("hide")) c.markG.classList.add("hide");   // Startpunkt ausblenden, sobald es losgeht
       if (c.prog >= s.pts.length - 2) {
         // Strich fertig – geht es ohne Absetzen mit dem nächsten weiter?
         this.strokeDone(c);
@@ -1333,6 +1385,12 @@ const SAY = {
   helloShort: "Hallo! Was möchtest du heute üben?",
   houseIntro: "Das ist das Linienhaus. Oben ist das Dach, in der Mitte das Erdgeschoss und unten der Keller.",
   houseIntro2: "Die kleinen Buchstaben a, m und o wohnen nur im Erdgeschoss. Große Buchstaben und Buchstaben wie b, d und l gehen bis ins Dach. Die Buchstaben g, j, p, q und y gehen in den Keller.",
+  floorUp: "Das ist das Dach. Bis hier oben gehen die großen Buchstaben und Buchstaben wie b, d und l.",
+  floorMid: "Das ist das Erdgeschoss. Hier wohnen alle Buchstaben. Die kleinen a, m und o wohnen nur hier.",
+  floorDown: "Das ist der Keller. Hier hinunter gehen Buchstaben wie g und p.",
+  mapWalk: "Super, geschafft! Schau mal, ich laufe zur nächsten Station.",
+  mapTreasure: "Hurra! Du hast alle Lektionen geschafft. Wir haben den Schatz gefunden!",
+  houseNoLines: "Jetzt ohne Linien! Kannst du raten, wo dieser Buchstabe wohnt?",
   houseQ: "Wo wohnt dieser Buchstabe?",
   houseMid: "Nur im Erdgeschoss.", houseUp: "Im Erdgeschoss und im Dach.", houseDown: "Im Erdgeschoss und im Keller.",
   houseWall: "Probier es aus! Fahre die Wellen nach. Wenn du aus dem Erdgeschoss rutschst, hält dich die Linie fest.",
@@ -1341,6 +1399,7 @@ const SAY = {
   writeAlone: "Jetzt du! Schreibe den Buchstaben allein in die Kästchen. Wenn du fertig bist, drücke auf Fertig.",
   wordsTrace: "Spure die Wörter nach.",
   startHere: "Fang beim blauen Punkt an.",
+  resumeHere: "Mach beim blauen Ring weiter.",
   offTrack: "Hoppla! Fahre auf der Spur weiter.",
   wallFirst: "Stopp, da ist die Linie! Bleib in deinem Stockwerk.",
   demo: "Schau genau zu, wie ich schreibe.",
@@ -1389,6 +1448,25 @@ const PRAISE = ["Super!", "Klasse!", "Prima!", "Toll gemacht!", "Spitze!", "Sehr
 /* Silbenanzahl */
 const SAY_COUNT = ["", "Das Wort hat eine Silbe.", "Das Wort hat zwei Silben.", "Das Wort hat drei Silben.", "Das Wort hat vier Silben.", "Das Wort hat fünf Silben.", "Das Wort hat sechs Silben."];
 const praise = () => pick(PRAISE);
+
+/* lockerer Einstiegssatz je Lektion (Schlüssel = Einheiten-id) */
+const SAY_UNIT = {
+  "k1-haus": "Klopf, klopf! Komm mit ins Linienhaus – da wohnen alle Buchstaben.",
+  "k1-schwung": "Na, hast du Lust auf ein paar Schwünge? Wir schwingen wie die Wellen im Meer!",
+  "k1-silben": "Hörst du das? Wörter haben einen Rhythmus. Wir klatschen mit: Ba – na – ne!",
+  "k1-b1": "Jetzt geht es los mit den ersten Buchstaben. Die Maus ist schon ganz neugierig!",
+  "k1-b2": "Weiter geht's mit S, E, R, N und T. Das S ist kurvig wie eine kleine Schlange!",
+  "k1-b3": "U, H, D, K und W warten schon auf dich. Spitz den Stift!",
+  "k1-b4": "Jetzt wird es spannend: Das g und das p gehen sogar bis in den Keller!",
+  "k1-b5": "Die letzten Buchstaben! Ä, Ö und Ü haben zwei Pünktchen – wie kleine Augen.",
+  "k1-woerter": "Jetzt schreiben wir richtige Wörter! Bist du bereit, Wörter-Profi?",
+  "k2-haus": "Willkommen zurück im Linienhaus! Weißt du noch, wer im Keller wohnt?",
+  "k2-silben": "Bitte anschnallen! Heute fliegen wir mit den Silben-Piloten.",
+  "k2-trennen": "Schnipp, schnapp! Heute schneiden wir Wörter in Silben.",
+  "k2-dk": "Son-ne, Tas-se, Af-fe: Hörst du die doppelten Mitlaute? Auf zur Entdeckungsreise!",
+  "k2-abschreiben": "Augen auf, merken, schreiben! Heute wirst du zum Abschreib-Profi.",
+  "k2-saetze": "Jetzt schreiben wir ganze Sätze – mit großem Anfang und einem Punkt am Ende!",
+};
 
 /* =====================================================================
    LINO – der Stift (Maskottchen)
@@ -1582,7 +1660,7 @@ const MAP_PATH = smoothPath(MAP_WP);
 
 /* ---------- Zeichen-Bausteine ---------- */
 function palm(x, y, s = 1, flip = 1) {
-  const g = sv("g", { transform: `translate(${x} ${y}) scale(${s * flip} ${s})`, class: "palm" });
+  const g = sv("g", { transform: `translate(${x} ${y}) scale(${s * flip} ${s})`, class: "palm deco", "data-box": [x - 34 * s, y - 112 * s, x + 50 * s, y + 6].join(",") });
   g.appendChild(sv("ellipse", { cx: 8, cy: 4, rx: 26, ry: 7, fill: "#000", opacity: .12 }));
   g.appendChild(sv("path", { d: "M0 0 C4 -24 2 -48 16 -76", fill: "none", stroke: "#8a5a32", "stroke-width": 9, "stroke-linecap": "round" }));
   [-14, -30, -46, -62].forEach((yy, i) => g.appendChild(sv("path", { d: `M${-4 + i * 2.6} ${yy} l8 -3`, stroke: "#6b4424", "stroke-width": 2.2, "stroke-linecap": "round" })));
@@ -1596,13 +1674,13 @@ function palm(x, y, s = 1, flip = 1) {
   return g;
 }
 function bush(x, y, s = 1) {
-  return sv("g", { transform: `translate(${x} ${y}) scale(${s})` },
+  return sv("g", { transform: `translate(${x} ${y}) scale(${s})`, class: "deco", "data-box": [x - 30 * s, y - 32 * s, x + 30 * s, y + 12 * s].join(",") },
     sv("ellipse", { cx: 0, cy: 10, rx: 30, ry: 7, fill: "#000", opacity: .1 }),
     sv("circle", { cx: -14, cy: 0, r: 14, fill: "#4f9d3f" }), sv("circle", { cx: 12, cy: -2, r: 16, fill: "#58ab45" }), sv("circle", { cx: 0, cy: -12, r: 15, fill: "#64b850" }),
     sv("circle", { cx: -4, cy: -17, r: 5, fill: "#8fd27a", opacity: .7 }), sv("circle", { cx: 16, cy: -6, r: 4, fill: "#8fd27a", opacity: .6 }));
 }
 function rock(x, y, s = 1) {
-  return sv("g", { transform: `translate(${x} ${y}) scale(${s})` },
+  return sv("g", { transform: `translate(${x} ${y}) scale(${s})`, class: "deco", "data-box": [x - 22 * s, y - 20 * s, x + 26 * s, y + 8 * s].join(",") },
     sv("path", { d: "M-20 6 Q-22 -8 -8 -14 Q6 -20 18 -8 Q26 2 18 8 Z", fill: "#9aa3ad" }),
     sv("path", { d: "M-8 -14 Q6 -20 18 -8 Q6 -10 -4 -6 Z", fill: "#c3cad1" }));
 }
@@ -1681,7 +1759,7 @@ function treasureMap({ k, units, nextIdx, onPick }) {
   svg.appendChild(sv("path", { d: ISLAND, fill: "none", stroke: "#c6f1f7", "stroke-width": 50, opacity: .65, "stroke-linejoin": "round" }));
   svg.appendChild(sv("path", { d: ISLAND, fill: "none", stroke: "#ffffff", "stroke-width": 16, opacity: .5, "stroke-linejoin": "round", class: "foam" }));
   svg.appendChild(sv("path", { d: ISLAND, fill: "url(#mSand)" }));
-  svg.appendChild(sv("path", { d: ISLAND, fill: "url(#mGrass)", transform: "translate(40 56) scale(0.866)" }));
+  const grassEl = sv("path", { d: ISLAND, fill: "url(#mGrass)", transform: "translate(40 56) scale(0.866)" }); svg.appendChild(grassEl);
   svg.appendChild(tufts([[260, 560], [300, 380], [420, 470], [190, 690], [370, 240], [470, 560], [290, 690], [150, 420]]));
   svg.appendChild(mountain(178, 418));
   svg.appendChild(lake(448, 548));
@@ -1706,6 +1784,7 @@ function treasureMap({ k, units, nextIdx, onPick }) {
   const chestG = sv("g", { transform: `translate(${end[0] + 46} ${end[1] - 18})`, filter: "url(#mShadow)" }, chest(nextIdx >= N));
   svg.appendChild(chestG);
   // Stationen
+  const landG = sv("g", { filter: "url(#mShadow)" }); svg.appendChild(landG);
   const stationsG = sv("g"); svg.appendChild(stationsG);
   const linoG = sv("g", { class: "map-lino", filter: "url(#mShadow)" }); svg.appendChild(linoG);
   const inner = sv("g", { class: "map-lino-in" }, linoShapes(nextIdx >= N ? "wow" : "happy")); linoG.appendChild(inner);
@@ -1716,8 +1795,35 @@ function treasureMap({ k, units, nextIdx, onPick }) {
     const L = pathEl.getTotalLength();
     const at = i => i < 0 ? 0 : i >= N ? L : L * (i + 1) / (N + 1);   // -1 = Start am Boot, N = Schatz
     const P = len => { const p = pathEl.getPointAtLength(clamp(len, 0, L)); return [p.x, p.y]; };
+    const onGrass = (px, py) => { try { const pt = svg.createSVGPoint(); pt.x = (px - 40) / 0.866; pt.y = (py - 56) / 0.866; return grassEl.isPointInFill ? grassEl.isPointInFill(pt) : true; } catch (e) { return true; } };
     const taken = units.map((u, i) => { const [x, y] = P(at(i)); return [x - 34, y - 34, x + 34, y + 34]; });
     const end2 = MAP_WP[MAP_WP.length - 1]; taken.push([end2[0] - 24, end2[1] - 60, end2[0] + 90, end2[1] + 24]);
+    taken.push([178 - 92, 418 - 126, 178 + 92, 418 + 8], [448 - 70, 548 - 42, 448 + 70, 548 + 42]);   // Berg und See
+    // Wahrzeichen zuerst platzieren (links oder rechts neben dem Stein), damit die Schilder ausweichen
+    const lmPos = units.map((u, i) => {
+      const [x, y] = P(at(i));
+      const gap = (r, t) => Math.max(t[0] - r[2], r[0] - t[2], t[1] - r[3], r[1] - t[3]);
+      let best = null, bs = -Infinity;
+      for (const [ox, oy] of [[-72, 12], [72, 12], [-66, -28], [66, -28], [0, -46], [0, 70]]) {
+        const r = [x + ox - 42, y + oy - 94, x + ox + 42, y + oy + 10];
+        const edge = Math.min(r[0] - 26, MAP_W - 26 - r[2], r[1] - 26, MAP_H - 26 - r[3]);
+        let sc = Math.min(edge, ...taken.map(t => gap(r, t)));
+        if (!onGrass(x + ox - 26, y + oy) || !onGrass(x + ox + 26, y + oy)) sc -= 1000;   // nur auf der Wiese
+        if (sc > bs) { bs = sc; best = [ox, oy, r]; }
+      }
+      taken.push(best[2]);
+      return [x + best[0], y + best[1]];
+    });
+    units.forEach((u, i) => {
+      const lm = LM[UNIT_LM[u.id]];
+      if (lm) {
+        const [sx, sy] = P(at(i)), [lx2, ly2] = lmPos[i];
+        landG.appendChild(sv("path", { d: `M${sx.toFixed(1)} ${sy.toFixed(1)} L${lx2.toFixed(1)} ${(ly2 + 4).toFixed(1)}`, stroke: "#8b5a2b", "stroke-width": 3, "stroke-dasharray": "1 8", "stroke-linecap": "round", opacity: .6, fill: "none" }));
+      }
+      if (lm) { const g = sv("g", { class: "lmark", transform: `translate(${lmPos[i][0].toFixed(1)} ${lmPos[i][1].toFixed(1)}) scale(1.25)` }, lm()); g.addEventListener("click", () => onPick(u)); landG.appendChild(g); }
+    });
+    // Palmen, Büsche und Steine, die von Wahrzeichen oder Stationen verdeckt würden, weglassen
+    svg.querySelectorAll(".deco").forEach(d => { const b = d.getAttribute("data-box").split(",").map(Number); if (taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) d.remove(); });
     units.forEach((u, i) => {
       const [x, y] = P(at(i)), d = unitDone(u), all = u.steps.length, done = d === all, isNext = i === nextIdx;
       const right = x < 300;
@@ -1758,12 +1864,15 @@ function treasureMap({ k, units, nextIdx, onPick }) {
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (from === to || to < from || reduce) { reveal(at(to)); placeLino(at(to), 10); Store.set(key, to); return; }
     // Lino läuft vom letzten Punkt zur nächsten Lektion und zeichnet den Weg nach
-    const a = at(from), b = at(to), dur = clamp((b - a) / 150 * 1000, 1100, 4200);
+    const a = at(from), b = at(to), dur = clamp((b - a) / 70 * 1000, 2400, 5200);
     reveal(a); placeLino(a, 10); linoG.classList.add("walking");
+    // Weg mittig ins Bild holen, damit man Lino laufen sieht
+    try { const m = P((a + b) / 2), ctm = svg.getScreenCTM(); const sy = ctm.d * m[1] + ctm.f; window.scrollBy({ top: sy - window.innerHeight * 0.55, behavior: "smooth" }); } catch (e) {}
+    if (from >= 0) autoSay(to >= N ? SAY.mapTreasure : SAY.mapWalk);
     let t0 = null; const my = (wrap._anim = (wrap._anim || 0) + 1);
     const step = now => {
       if (!wrap.isConnected || my !== wrap._anim) return;
-      if (t0 === null) t0 = now + 450;                         // kurz stehen, dann los
+      if (t0 === null) t0 = now + 900;                         // kurz stehen, dann los
       const t = clamp((now - t0) / dur, 0, 1), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       const len = a + (b - a) * e, [x1] = P(len), [x2] = P(len + 3);
       const tilt = (x2 >= x1 ? 14 : -14) + Math.sin(now / 90) * 4 * (t > 0 && t < 1 ? 1 : 0);
@@ -1779,6 +1888,129 @@ function treasureMap({ k, units, nextIdx, onPick }) {
   };
   return wrap;
 }
+
+/* =====================================================================
+   WAHRZEICHEN DER STATIONEN (Ziele auf der Insel), Grundlinie bei y = 0, Breite ca. ±34, Höhe bis ca. -72
+   ===================================================================== */
+const lmShadow = (rx = 30) => sv("ellipse", { cx: 0, cy: 2, rx, ry: 6, fill: "#000", opacity: .14 });
+const LM = {
+  // kleines Linienhaus: Dach, Erdgeschoss, Keller
+  house: () => sv("g", null, lmShadow(28),
+    sv("rect", { x: -20, y: -24, width: 40, height: 24, fill: "#c49a6c" }), sv("rect", { x: -8, y: -16, width: 16, height: 8, rx: 1.5, fill: "#6d4c33" }),
+    sv("rect", { x: -20, y: -50, width: 40, height: 26, fill: "#ffd27a" }),
+    sv("rect", { x: -14, y: -44, width: 11, height: 11, rx: 2, fill: "#9fdcff", stroke: "#fff", "stroke-width": 2 }), sv("rect", { x: 4, y: -40, width: 10, height: 16, rx: 2, fill: "#a8613a" }),
+    sv("path", { d: "M-26 -50 L0 -76 L26 -50 Z", fill: "#e8664f" }), sv("rect", { x: 10, y: -72, width: 6, height: 14, fill: "#a6473a" })),
+  // Schaukel zwischen zwei Pfosten
+  swing: () => sv("g", null, lmShadow(32),
+    sv("path", { d: "M-30 0 L-22 -62 M-14 0 L-22 -62 M30 0 L22 -62 M14 0 L22 -62", stroke: "#8a5a32", "stroke-width": 5, "stroke-linecap": "round" }),
+    sv("path", { d: "M-25 -62 H25", stroke: "#6b4424", "stroke-width": 6, "stroke-linecap": "round" }),
+    sv("g", { class: "lm-swing" }, sv("path", { d: "M-9 -61 V-18 M9 -61 V-18", stroke: "#cfc6b8", "stroke-width": 2 }), sv("rect", { x: -13, y: -20, width: 26, height: 6, rx: 2, fill: "#f29a00" }))),
+  // Trommel mit Schlägeln
+  drum: () => sv("g", null, lmShadow(26),
+    sv("path", { d: "M-22 -38 V-8 Q0 4 22 -8 V-38 Z", fill: "#2f6fde" }),
+    sv("path", { d: "M-22 -32 L-10 -10 L0 -32 L10 -10 L22 -32", fill: "none", stroke: "#ffd34d", "stroke-width": 2.5 }),
+    sv("ellipse", { cx: 0, cy: -38, rx: 22, ry: 8, fill: "#fff7e6", stroke: "#c9b48d", "stroke-width": 2 }),
+    sv("path", { d: "M-14 -58 L-4 -40 M16 -60 L4 -40", stroke: "#8a5a32", "stroke-width": 3.5, "stroke-linecap": "round" }),
+    sv("circle", { cx: -15, cy: -60, r: 4, fill: "#f29a00" }), sv("circle", { cx: 17, cy: -62, r: 4, fill: "#f29a00" })),
+  // Maus mit Käse
+  mouse: () => sv("g", null, lmShadow(30),
+    sv("path", { d: "M4 0 L32 0 L32 -20 Z", fill: "#ffd34d" }), sv("path", { d: "M4 0 L32 -20 L32 -26 L2 -6 Z", fill: "#f2b705" }),
+    sv("circle", { cx: 22, cy: -6, r: 2.5, fill: "#e0a100" }), sv("circle", { cx: 27, cy: -12, r: 2, fill: "#e0a100" }),
+    sv("path", { d: "M-26 -4 Q-34 -14 -28 -22", fill: "none", stroke: "#b9a7a0", "stroke-width": 2.5, "stroke-linecap": "round" }),
+    sv("ellipse", { cx: -12, cy: -10, rx: 15, ry: 11, fill: "#b9b3bd" }), sv("circle", { cx: 0, cy: -18, r: 9, fill: "#c9c3cc" }),
+    sv("circle", { cx: -3, cy: -27, r: 6, fill: "#c9c3cc" }), sv("circle", { cx: -3, cy: -27, r: 3.5, fill: "#ffb3c1" }),
+    sv("circle", { cx: 5, cy: -20, r: 1.8, fill: "#24324a" }), sv("circle", { cx: 9, cy: -15, r: 2, fill: "#ff8fab" })),
+  // Muschel
+  shell: () => sv("g", null, lmShadow(26),
+    sv("path", { d: "M-6 -2 L6 -2 L4 -8 L-4 -8 Z", fill: "#f3b49a" }),
+    sv("path", { d: "M0 -6 C-30 -10 -34 -44 -14 -54 Q0 -60 14 -54 C34 -44 30 -10 0 -6 Z", fill: "#ffc9b3", stroke: "#e89a7e", "stroke-width": 2 }),
+    sv("path", { d: "M0 -6 L-22 -42 M0 -6 L-11 -52 M0 -6 L0 -56 M0 -6 L11 -52 M0 -6 L22 -42", stroke: "#e89a7e", "stroke-width": 2, "stroke-linecap": "round" }),
+    sv("path", { d: "M-14 -54 Q0 -60 14 -54", fill: "none", stroke: "#fff", "stroke-width": 2, opacity: .7 })),
+  // Seestern
+  starfish: () => {
+    const pts = []; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 28; pts.push([Math.cos(a) * r, -30 + Math.sin(a) * r]); }
+    const d = "M" + pts.map(p => p.map(v => v.toFixed(1)).join(" ")).join(" L") + " Z";
+    return sv("g", null, lmShadow(26),
+      sv("path", { d, fill: "#f29a00", stroke: "#d97f00", "stroke-width": 3, "stroke-linejoin": "round" }),
+      sv("g", { fill: "#ffd34d" }, [[0, -48], [-15, -36], [15, -36], [-9, -18], [9, -18], [0, -32]].map(([x, y]) => sv("circle", { cx: x, cy: y, r: 2.6 }))));
+  },
+  // aufgeschlagene Kokosnuss (zwei Hälften)
+  coconut: () => sv("g", null, lmShadow(32),
+    sv("path", { d: "M-34 -14 A16 16 0 0 0 -2 -14 Z", fill: "#6b4423" }), sv("ellipse", { cx: -18, cy: -14, rx: 16, ry: 5, fill: "#fffaf0", stroke: "#e8dcc6", "stroke-width": 1.5 }),
+    sv("ellipse", { cx: -18, cy: -14, rx: 9, ry: 2.6, fill: "#e9f6fb" }),
+    sv("g", { transform: "translate(18 -6) rotate(24)" }, sv("path", { d: "M-16 0 A16 16 0 0 0 16 0 Z", fill: "#5a381d" }), sv("ellipse", { rx: 16, ry: 5, fill: "#fffaf0", stroke: "#e8dcc6", "stroke-width": 1.5 })),
+    sv("path", { d: "M-30 -24 l3 -5 M-6 -26 l-2 -6 M10 -28 l4 -4", stroke: "#a8703a", "stroke-width": 2.4, "stroke-linecap": "round" })),
+  // Rakete mit Flamme
+  rocket: () => sv("g", null, lmShadow(22),
+    sv("g", { class: "lm-flame" }, sv("path", { d: "M-7 -10 Q0 8 7 -10 Z", fill: "#f29a00" }), sv("path", { d: "M-4 -10 Q0 2 4 -10 Z", fill: "#ffd34d" })),
+    sv("path", { d: "M-12 -14 L-22 -2 L-12 -6 Z M12 -14 L22 -2 L12 -6 Z", fill: "#2f6fde" }),
+    sv("path", { d: "M-12 -10 V-48 Q0 -76 12 -48 V-10 Z", fill: "#f4f6fb", stroke: "#c9d2e3", "stroke-width": 2 }),
+    sv("circle", { cx: 0, cy: -40, r: 6, fill: "#9fdcff", stroke: "#2f6fde", "stroke-width": 2.5 }),
+    sv("path", { d: "M-10 -58 Q0 -76 10 -58 Z", fill: "#2f6fde" })),
+  // Hundehütte mit Knochen
+  doghouse: () => sv("g", null, lmShadow(32),
+    sv("rect", { x: -24, y: -34, width: 48, height: 34, fill: "#c9874a" }),
+    sv("path", { d: "M-24 -22 H24 M-24 -11 H24", stroke: "#a96a33", "stroke-width": 1.5 }),
+    sv("path", { d: "M-10 0 V-14 Q0 -26 10 -14 V0 Z", fill: "#5b3a1a" }),
+    sv("path", { d: "M-30 -32 L0 -58 L30 -32 Z", fill: "#2f6fde" }), sv("path", { d: "M-30 -32 L0 -58 L0 -52 L-24 -31 Z", fill: "#5c95ec" }),
+    sv("rect", { x: -8, y: -46, width: 16, height: 7, rx: 2, fill: "#fff7e6" }),
+    sv("path", { d: "M18 4 h14 m-14 0 a3 3 0 1 1 0 -5 a3 3 0 1 1 0 5 m14 0 a3 3 0 1 0 0 -5 a3 3 0 1 0 0 5", fill: "#fffaf0", stroke: "#cbbfa8", "stroke-width": 1.5 })),
+  // Teich mit springendem Fisch
+  pond: () => sv("g", null,
+    sv("ellipse", { cx: 0, cy: -6, rx: 32, ry: 13, fill: "#e9cf8e" }), sv("ellipse", { cx: 0, cy: -6, rx: 27, ry: 10, fill: "#5fbcd9" }),
+    sv("path", { d: "M-16 -6 q5 -3 10 0 M6 -2 q5 -3 10 0", stroke: "#e8fbff", "stroke-width": 1.8, fill: "none", "stroke-linecap": "round" }),
+    sv("g", { class: "lm-fish" }, sv("path", { d: "M-8 -26 Q2 -38 12 -28 Q2 -22 -8 -26 Z", fill: "#f29a00" }), sv("path", { d: "M-8 -26 L-15 -33 L-14 -22 Z", fill: "#f29a00" }), sv("circle", { cx: 6, cy: -29, r: 1.6, fill: "#24324a" })),
+    sv("path", { d: "M24 -10 q4 -14 2 -22 M28 -8 q6 -12 8 -18", stroke: "#3c9a4a", "stroke-width": 2.5, fill: "none", "stroke-linecap": "round" }),
+    sv("ellipse", { cx: 28, cy: -32, rx: 2.5, ry: 6, fill: "#8a5a32" })),
+  // Baum mit Vogelnest
+  birdtree: () => sv("g", null, lmShadow(26),
+    sv("path", { d: "M-5 0 Q-3 -24 -6 -40 L6 -40 Q3 -24 5 0 Z", fill: "#8a5a32" }),
+    sv("circle", { cx: -14, cy: -48, r: 16, fill: "#4f9d3f" }), sv("circle", { cx: 12, cy: -50, r: 17, fill: "#58ab45" }), sv("circle", { cx: 0, cy: -64, r: 16, fill: "#64b850" }),
+    sv("path", { d: "M4 -58 q10 6 20 0 q-2 8 -10 8 q-8 0 -10 -8 Z", fill: "#a8703a" }),
+    sv("circle", { cx: 16, cy: -64, r: 6, fill: "#2f6fde" }), sv("circle", { cx: 21, cy: -67, r: 4, fill: "#2f6fde" }), sv("path", { d: "M24 -67 l5 1 l-5 2 Z", fill: "#f29a00" }), sv("circle", { cx: 22, cy: -68, r: 1, fill: "#fff" })),
+  // Wegweiser
+  sign: () => sv("g", null, lmShadow(22),
+    sv("rect", { x: -3, y: -66, width: 6, height: 66, rx: 2, fill: "#8a5a32" }),
+    sv("path", { d: "M-24 -60 H18 L26 -53 L18 -46 H-24 Z", fill: "#f6e3b4", stroke: "#a8763f", "stroke-width": 2 }),
+    sv("path", { d: "M24 -40 H-18 L-26 -33 L-18 -26 H24 Z", fill: "#f6e3b4", stroke: "#a8763f", "stroke-width": 2 }),
+    sv("text", { x: -2, y: -48.5, "text-anchor": "middle", class: "lm-t" }, "Abc"), sv("text", { x: 2, y: -28.5, "text-anchor": "middle", class: "lm-t" }, "Wort")),
+  // Flugzeug (Silben-Piloten)
+  plane: () => sv("g", null, lmShadow(30),
+    sv("g", { class: "lm-plane" },
+      sv("path", { d: "M-30 -34 Q-28 -44 -10 -44 L20 -42 Q30 -40 30 -34 Q30 -28 20 -26 L-10 -24 Q-28 -24 -30 -34 Z", fill: "#f4f6fb", stroke: "#c9d2e3", "stroke-width": 2 }),
+      sv("path", { d: "M-4 -34 L-14 -10 L2 -10 L12 -34 Z", fill: "#2f6fde" }), sv("path", { d: "M-26 -40 L-32 -56 L-22 -56 L-16 -42 Z", fill: "#2f6fde" }),
+      sv("circle", { cx: 18, cy: -36, r: 4, fill: "#9fdcff" }), sv("circle", { cx: 8, cy: -36, r: 3.5, fill: "#9fdcff" }),
+      sv("rect", { x: 30, y: -44, width: 3, height: 20, rx: 1.5, fill: "#5b3a1a", class: "lm-prop" }))),
+  // Schere
+  scissors: () => sv("g", null, lmShadow(26),
+    sv("path", { d: "M-6 -10 L24 -58 M6 -10 L-24 -58", stroke: "#b8c2cf", "stroke-width": 7, "stroke-linecap": "round" }),
+    sv("path", { d: "M-6 -10 L24 -58", stroke: "#e3e8ef", "stroke-width": 2.5, "stroke-linecap": "round" }),
+    sv("circle", { cx: 0, cy: -22, r: 3, fill: "#5b6b80" }),
+    sv("circle", { cx: -12, cy: -6, r: 9, fill: "none", stroke: "#f29a00", "stroke-width": 5 }), sv("circle", { cx: 12, cy: -6, r: 9, fill: "none", stroke: "#f29a00", "stroke-width": 5 })),
+  // Leuchtturm
+  lighthouse: () => sv("g", null, lmShadow(24),
+    sv("path", { d: "M-14 0 L-9 -52 H9 L14 0 Z", fill: "#fffaf0", stroke: "#c9d2e3", "stroke-width": 1.5 }),
+    sv("path", { d: "M-13 -10 L-12 -20 H12 L13 -10 Z M-11 -32 L-10 -42 H10 L11 -32 Z", fill: "#2f6fde" }),
+    sv("rect", { x: -11, y: -62, width: 22, height: 10, rx: 2, fill: "#ffd34d", class: "lm-light" }),
+    sv("path", { d: "M-14 -62 L0 -74 L14 -62 Z", fill: "#24324a" }), sv("rect", { x: -16, y: -54, width: 32, height: 3, fill: "#24324a" })),
+  // Eule auf Bücherstapel
+  owl: () => sv("g", null, lmShadow(26),
+    sv("rect", { x: -22, y: -10, width: 44, height: 10, rx: 2, fill: "#2f6fde" }), sv("rect", { x: -18, y: -20, width: 38, height: 10, rx: 2, fill: "#f29a00" }),
+    sv("ellipse", { cx: 0, cy: -38, rx: 16, ry: 19, fill: "#a8703a" }), sv("ellipse", { cx: 0, cy: -32, rx: 10, ry: 12, fill: "#e8c99a" }),
+    sv("path", { d: "M-14 -52 L-10 -60 L-5 -53 M14 -52 L10 -60 L5 -53", fill: "#a8703a", stroke: "#a8703a", "stroke-width": 3, "stroke-linejoin": "round" }),
+    sv("circle", { cx: -6, cy: -44, r: 6, fill: "#fff" }), sv("circle", { cx: 6, cy: -44, r: 6, fill: "#fff" }),
+    sv("circle", { cx: -6, cy: -44, r: 3, fill: "#24324a" }), sv("circle", { cx: 6, cy: -44, r: 3, fill: "#24324a" }),
+    sv("path", { d: "M-2 -38 L0 -34 L2 -38 Z", fill: "#f29a00" })),
+  // Flaschenpost
+  bottle: () => sv("g", null, lmShadow(30),
+    sv("g", { transform: "rotate(-28)" },
+      sv("path", { d: "M-24 -14 H10 Q20 -14 22 -10 H30 V-2 H22 Q20 2 10 2 H-24 Q-30 2 -30 -6 Q-30 -14 -24 -14 Z", fill: "#bfe7f2", opacity: .9, stroke: "#7fbfd3", "stroke-width": 2 }),
+      sv("rect", { x: 30, y: -9, width: 7, height: 14, rx: 2, fill: "#a8703a" }),
+      sv("rect", { x: -20, y: -10, width: 26, height: 8, rx: 3, fill: "#fff7e6" }), sv("path", { d: "M-16 -6 H2", stroke: "#a8763f", "stroke-width": 1.5 }))),
+};
+/* welches Wahrzeichen zu welcher Lektion */
+const UNIT_LM = { "k1-haus": "house", "k1-schwung": "swing", "k1-silben": "drum", "k1-b1": "shell", "k1-b2": "starfish", "k1-b3": "doghouse", "k1-b4": "pond", "k1-b5": "birdtree", "k1-woerter": "sign",
+  "k2-haus": "house", "k2-silben": "plane", "k2-trennen": "coconut", "k2-dk": "lighthouse", "k2-abschreiben": "owl", "k2-saetze": "bottle" };
 
 /* =====================================================================
    GEMEINSAME HELFER FÜR ÜBUNGEN + BUCHSTABEN
@@ -1805,7 +2037,7 @@ function endCard(view, { stars, p, again }) {
     h("div", { class: "row center", style: { marginTop: "14px" } },
       again ? h("button", { class: "btn ghost", onclick: again }, "↻ Noch einmal") : null,
       next ? h("button", { class: "btn green big", onclick: () => go(next.s, Object.assign({}, next.p, { unit: u.id, si: p.si + 1 })) }, "Weiter ›")
-        : u ? h("button", { class: "btn green big", onclick: () => { const nu = nextUnit(u); nu ? go("lesson", { id: nu.id }) : go("kids"); } }, nextUnit(u) ? "Nächste Lektion ›" : "Zum Lernweg ›")
+        : u ? h("button", { class: "btn green big", onclick: () => go(AREA.cur === "adults" ? "aUnit" : "kids", AREA.cur === "adults" ? { id: u.id } : {}) }, AREA.cur === "adults" ? "Zur Einheit ›" : "🗺️ Zur Insel ›")
           : h("button", { class: "btn green big", onclick: back }, "Fertig ›")));
   view.appendChild(card);
   const r = card.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + 80, 18);
@@ -1855,7 +2087,7 @@ function padTools(pad, extra = []) {
 function padHooks(extra = {}) {
   let walls = 0, offs = 0, hints = 0;
   return Object.assign({
-    onHint: () => { if (hints++ % 2 === 0) speak(SAY.startHere); },
+    onHint: c => { if (hints++ % 2 === 0) speak(c && c.prog > 0 ? SAY.resumeHere : SAY.startHere); },
     onOff: () => { if (offs++ % 3 === 0) speak(SAY.offTrack); },
     onWall: () => { if (walls++ === 0) speak(SAY.wallFirst); },
   }, extra);
@@ -2397,21 +2629,41 @@ Screens.house = (p, view) => {
   view.appendChild(topbar("Das Linienhaus"));
   const say = linoSays(SAY.houseIntro);
   const stage = h("div", { class: "stage center" });
-  const legend = h("div", { class: "row center", style: { margin: "6px 0 10px" } },
-    h("span", { class: "btn ghost small", style: { background: "var(--sky)" } }, "Dach"),
-    h("span", { class: "btn ghost small", style: { background: "var(--grass)" } }, "Erdgeschoss"),
-    h("span", { class: "btn ghost small", style: { background: "var(--earth)" } }, "Keller"));
   const pad = new Pad({ rows: [[{ text: "a m o", mode: "model" }, { text: "b d l", mode: "model" }, { text: "g p", mode: "model" }]], maxBand: bigBand() * 0.8, house: true });
-  stage.append(legend, pad.el);
+  const inner = pad.rowEls[0].inner;
+  /* Stockwerk aufleuchten lassen und Buchstaben markieren */
+  const BAND = { up: [0, "#ffe27a"], mid: [100, "#ffd23f"], down: [200, "#ffc46b"] };
+  const LET = { up: "bdl", mid: "amo", down: "gp" };
+  const flash = f => {
+    const [y, c] = BAND[f];
+    const r = sv("rect", { x: 0, y, width: pad.W, height: 100, fill: c, class: "bandflash" });
+    inner.insertBefore(r, inner.querySelector(".lin")); setTimeout(() => r.remove(), 1700);
+  };
+  const mark = chs => [...chs].forEach(ch => pad.svg.querySelectorAll(`[data-ch="${ch}"]`).forEach(g => {
+    g.classList.remove("mark"); void g.getBoundingClientRect(); g.classList.add("mark"); setTimeout(() => g.classList.remove("mark"), 1500);
+  }));
+  // beim Vorlesen: Stockwerk-Namen lassen das Band leuchten, genannte Buchstaben werden markiert
+  const onWord = (i, w) => {
+    const n = normWord(w);
+    if (n === "dach") flash("up"); else if (n === "erdgeschoss") flash("mid"); else if (n === "keller") flash("down");
+    else if (n.length === 1 && "abdglmop".includes(n)) mark(n);
+  };
+  const floorBtn = (f, label, bg) => h("button", { class: "btn ghost small floorbtn", style: { background: bg }, onclick: () => { flash(f); mark(LET[f]); speakCue(SAY[{ up: "floorUp", mid: "floorMid", down: "floorDown" }[f]], onWord); } }, label);
+  const legend = h("div", { class: "row center", style: { margin: "6px 0 10px" } },
+    floorBtn("up", "Dach", "var(--sky)"), floorBtn("mid", "Erdgeschoss", "var(--grass)"), floorBtn("down", "Keller", "var(--earth)"));
+  stage.append(legend, pad.el, h("div", { class: "hint-small" }, "Tippe auf Dach, Erdgeschoss oder Keller!"));
   let part = 0;
   const btn = h("button", { class: "btn green big", onclick: () => {
     part++;
-    if (part === 1) { say.set(SAY.houseIntro2); speak(SAY.houseIntro2); }
+    if (part === 1) { say.set(SAY.houseIntro2); speakCue(SAY.houseIntro2, onWord); }
     else if (part === 2) { finishStep(p, "H:intro", 3); go("houseGame", Object.assign({}, p, { lvl: 1, si: p.unit ? p.si + 1 : undefined })); }
   } }, "Weiter ›");
+  // Vorlese-Knopf in der Sprechblase ebenfalls mit Markieren
+  const rewire = () => { const b = say.querySelector(".spk"); if (b) b.onclick = e => { e.stopPropagation(); speakCue(part === 0 ? SAY.houseIntro : SAY.houseIntro2, onWord); }; };
+  const origSet = say.set; say.set = (t, m) => { origSet(t, m); rewire(); }; rewire();
   view.append(say, stage, h("div", { class: "tools" }, btn));
   cleanup = () => pad.destroy();
-  autoSay(SAY.houseIntro);
+  if (S.autoread) setTimeout(() => speakCue(SAY.houseIntro, onWord), 250);
 };
 
 Screens.houseGame = (p, view) => {
@@ -2422,10 +2674,14 @@ Screens.houseGame = (p, view) => {
   // ausgewogen: aus jedem Stockwerk etwas
   const by = { mid: shuffle(pool.filter(x => floorOf(x) === "mid")), up: shuffle(pool.filter(x => floorOf(x) === "up")), down: shuffle(pool.filter(x => floorOf(x) === "down")) };
   const items = shuffle([...by.mid.slice(0, 4), ...by.up.slice(0, 4), ...by.down.slice(0, 2)]);
-  rounds(view, { title: "Wo wohnt der Buchstabe?", items, key: "H:game" + lvl, p, render: (ch, body, next) => {
+  rounds(view, { title: "Wo wohnt der Buchstabe?", items, key: "H:game" + lvl, p, render: (ch, body, next, ri) => {
     let tries = 0;
+    // erste Runden mit Linien, danach ohne – erst raten, dann tauchen die Linien auf
+    const withLines = ri < (lvl === 1 ? 5 : 2);
     const show = h("div", { class: "stage center" });
-    const big = textSvg(ch, { top: -10, bottom: 310 }); big.style.height = "150px";
+    const housePad = () => new Pad({ rows: [[{ text: ch, mode: "model" }]], maxBand: 62, house: true, lead: 120, minWidth: HOUSE_W + 120 + glyph(ch).w + 160, reserve: 420 }).el;
+    const big = withLines ? housePad() : textSvg(ch, { top: -10, bottom: 310 });
+    if (!withLines) big.style.height = "150px";
     show.appendChild(big);
     const opts = [["mid", false, false, SAY.houseMid], ["up", true, false, SAY.houseUp], ["down", false, true, SAY.houseDown]];
     const ch2 = h("div", { class: "choices house-choice" });
@@ -2435,14 +2691,15 @@ Screens.houseGame = (p, view) => {
         if (id === floorOf(ch)) {
           b.classList.add("ok"); Sfx.ok(); [...ch2.children].forEach(x => x.disabled = true);
           // im Linienhaus zeigen
-          const pd = new Pad({ rows: [[{ text: ch, mode: "model" }]], maxBand: 60, house: true }); show.replaceChild(pd.el, big);
+          if (!withLines) { const pe = housePad(); pe.classList.add("reveal"); show.replaceChild(pe, big); }
           speak(praise(), label); next(tries === 0 ? 3 : tries === 1 ? 2 : 1);
         } else { tries++; b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); Sfx.no(); speak(SAY.tryAgain); }
       } }, floorsIcon(up, down), h("span", { style: { fontSize: ".9rem" } }, label));
       ch2.appendChild(b);
     });
-    body.append(linoSays(SAY.houseQ), show, ch2);
-    autoSay(SAY.houseQ);
+    const first = ri === (lvl === 1 ? 5 : 2);
+    body.append(linoSays(first ? SAY.houseNoLines : SAY.houseQ), show, ch2);
+    autoSay(first ? SAY.houseNoLines : SAY.houseQ);
   } });
 };
 
@@ -2821,7 +3078,12 @@ const legalFoot = () => h("div", { class: "foot" },
 
 /* ---------- Startseite: zwei Türen ---------- */
 Screens.home = (p, view) => {
-  view.append(
+  const muteBtn = h("button", { class: "mutebtn", "aria-label": "Ton an oder aus", onclick: () => {
+    S.sound = !S.sound; saveSettings(); if (!S.sound) stopSpeech(); else Sfx.tap();
+    muteBtn.replaceChildren(S.sound ? "🔊" : "🔇", h("span", null, S.sound ? "Ton an" : "Ton aus")); muteBtn.classList.toggle("off", !S.sound);
+  } }, S.sound ? "🔊" : "🔇", h("span", null, S.sound ? "Ton an" : "Ton aus"));
+  if (!S.sound) muteBtn.classList.add("off");
+  view.append(h("div", { class: "home-top" }, muteBtn),
     h("div", { class: "home-hero" },
       lino(isPhone() ? 70 : 92),
       h("h1", null, "Zwischen den Zeilen"),
@@ -2864,7 +3126,7 @@ Screens.kids = (p, view) => {
     h("button", { class: "iconbtn", "aria-label": "Zur Startseite", title: "Zur Startseite", onclick: () => go("home") }, "🏠")) }));
   view.appendChild(linoSays(nx ? SAY.kidsHello : SAY.kidsAllDone));
   if (nx) view.appendChild(h("div", { class: "row center", style: { margin: "4px 0 16px" } },
-    h("button", { class: "btn green big pulse-btn", onclick: () => goStation(nx.u, nx.si) }, "▶ Weiter lernen")));
+    h("button", { class: "btn green big pulse-btn", onclick: () => nx.si === 0 ? go("lesson", { id: nx.u.id }) : goStation(nx.u, nx.si) }, "▶ Weiter lernen")));
   const list = unitsOfClass(k);
   const map = treasureMap({ k, units: list, nextIdx: nx ? list.indexOf(nx.u) : list.length, onPick: u => go("lesson", { id: u.id }) });
   view.appendChild(map);
@@ -2878,7 +3140,7 @@ Screens.kids = (p, view) => {
 /* eine Lektion (Einheit) für Kinder: Stationen nacheinander */
 Screens.lesson = (p, view) => {
   const u = unitById(p.id); if (!u) return go("kids");
-  view.append(topbar(u.icon + " " + u.title));
+  view.append(topbar(u.icon + " " + u.title), linoSays(SAY_UNIT[u.id] || SAY.unitStart));
   const first = u.steps.findIndex((s, si) => !Progress.get("U:" + u.id + ":" + si));
   view.appendChild(h("div", { class: "row center", style: { margin: "10px 0 16px" } },
     h("button", { class: "btn green big pulse-btn", onclick: () => goStation(u, first < 0 ? 0 : first) }, first <= 0 ? (first < 0 ? "↻ Noch einmal" : "▶ Los geht’s") : "▶ Weiter")));
@@ -2889,7 +3151,7 @@ Screens.lesson = (p, view) => {
       h("span", { class: "n" }, st ? "✓" : String(si + 1)), h("span", { class: "grow" }, h("b", null, s.t)), st ? starsRow(st) : h("span", null, "›")));
   });
   view.appendChild(list);
-  autoSay(SAY.unitStart);
+  autoSay(SAY_UNIT[u.id] || SAY.unitStart);
 };
 
 /* ---------- Frei üben: Menüs ---------- */
