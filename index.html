@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+c6O38nmkjec7dvhgMV+Jm+0IIZ+x+9HvGxgg2R4fAc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-at2yClwPaaybKsHhd3A9f0lwqbMVPUhtWFKfHqSbfNM='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Schreiben üben zwischen den Linien – Druckschrift, Silbenbögen und Schwungübungen für Klasse 1 und 2.">
@@ -357,7 +357,7 @@ details.fold[open] summary::after { content: "▴"; }
 .mstation .ring { fill: none; stroke: #f29a00; stroke-width: 5; transform-box: fill-box; transform-origin: center; animation: ring 1.6s ease-in-out infinite; }
 @keyframes ring { 50% { transform: scale(1.18); opacity: .45; } }
 .mstation .mlabel { fill: #fffdf6; stroke: #d8c39a; stroke-width: 2; }
-.mstation .mlabel-t, .tmap .mlabel-t { font: 700 18px "Nunito", sans-serif; fill: #4a3316; text-anchor: middle; }
+.mstation .mlabel-t, .tmap .mlabel-t { font: 700 16px "Nunito", sans-serif; fill: #4a3316; text-anchor: middle; }
 .mstation.next .mlabel { stroke: #f29a00; stroke-width: 3; }
 .mstation.arrive .stone { animation: arrive .6s ease 2; transform-box: fill-box; transform-origin: center; }
 @keyframes arrive { 50% { transform: scale(1.2); } }
@@ -1760,13 +1760,12 @@ function treasureMap({ k, units, nextIdx, onPick }) {
   svg.appendChild(sv("path", { d: ISLAND, fill: "none", stroke: "#ffffff", "stroke-width": 16, opacity: .5, "stroke-linejoin": "round", class: "foam" }));
   svg.appendChild(sv("path", { d: ISLAND, fill: "url(#mSand)" }));
   const grassEl = sv("path", { d: ISLAND, fill: "url(#mGrass)", transform: "translate(40 56) scale(0.866)" }); svg.appendChild(grassEl);
-  svg.appendChild(tufts([[260, 560], [300, 380], [420, 470], [190, 690], [370, 240], [470, 560], [290, 690], [150, 420]]));
+
   svg.appendChild(mountain(178, 418));
   svg.appendChild(lake(448, 548));
-  [[300, 540, .8], [380, 380, .7], [200, 700, .75], [480, 470, .6], [300, 220, .65]].forEach(([x, y, s]) => svg.appendChild(bush(x, y, s)));
-  [[300, 760, 1], [520, 700, .8], [100, 600, .7]].forEach(([x, y, s]) => svg.appendChild(rock(x, y, s)));
-  svg.appendChild(flowers([[250, 520, "#ff8fab"], [262, 528, "#ffffff"], [405, 300, "#ffd34d"], [180, 640, "#ff8fab"], [470, 640, "#b39ddb"], [330, 400, "#ffffff"]]));
-  [[96, 712, .9, 1], [505, 612, .8, -1], [476, 256, .85, -1], [118, 512, .75, 1], [232, 150, .7, 1]].forEach(([x, y, s, f]) => svg.appendChild(palm(x, y, s, f)));
+  [[480, 470, .6], [300, 220, .6]].forEach(([x, y, s]) => svg.appendChild(bush(x, y, s)));
+  [[520, 700, .8]].forEach(([x, y, s]) => svg.appendChild(rock(x, y, s)));
+  [[96, 712, .9, 1], [505, 612, .8, -1], [476, 256, .85, -1], [232, 150, .7, 1]].forEach(([x, y, s, f]) => svg.appendChild(palm(x, y, s, f)));
   svg.appendChild(boat(70, 838));
   svg.appendChild(compass(530, 826));
   svg.appendChild(sv("rect", { x: 14, y: 14, width: MAP_W - 28, height: MAP_H - 28, rx: 20, fill: "url(#mVig)", "pointer-events": "none" }));
@@ -1804,11 +1803,11 @@ function treasureMap({ k, units, nextIdx, onPick }) {
       const [x, y] = P(at(i));
       const gap = (r, t) => Math.max(t[0] - r[2], r[0] - t[2], t[1] - r[3], r[1] - t[3]);
       let best = null, bs = -Infinity;
-      for (const [ox, oy] of [[-72, 12], [72, 12], [-66, -28], [66, -28], [0, -46], [0, 70]]) {
-        const r = [x + ox - 42, y + oy - 94, x + ox + 42, y + oy + 10];
+      for (const [ox, oy] of [[-54, 8], [54, 8], [-50, -22], [50, -22]]) {
+        const r = [x + ox - 30, y + oy - 66, x + ox + 30, y + oy + 6];
         const edge = Math.min(r[0] - 26, MAP_W - 26 - r[2], r[1] - 26, MAP_H - 26 - r[3]);
         let sc = Math.min(edge, ...taken.map(t => gap(r, t)));
-        if (!onGrass(x + ox - 26, y + oy) || !onGrass(x + ox + 26, y + oy)) sc -= 1000;   // nur auf der Wiese
+        if (!onGrass(x + ox - 20, y + oy) || !onGrass(x + ox + 20, y + oy)) sc -= 1000;   // nur auf der Wiese
         if (sc > bs) { bs = sc; best = [ox, oy, r]; }
       }
       taken.push(best[2]);
@@ -1816,11 +1815,7 @@ function treasureMap({ k, units, nextIdx, onPick }) {
     });
     units.forEach((u, i) => {
       const lm = LM[UNIT_LM[u.id]];
-      if (lm) {
-        const [sx, sy] = P(at(i)), [lx2, ly2] = lmPos[i];
-        landG.appendChild(sv("path", { d: `M${sx.toFixed(1)} ${sy.toFixed(1)} L${lx2.toFixed(1)} ${(ly2 + 4).toFixed(1)}`, stroke: "#8b5a2b", "stroke-width": 3, "stroke-dasharray": "1 8", "stroke-linecap": "round", opacity: .6, fill: "none" }));
-      }
-      if (lm) { const g = sv("g", { class: "lmark", transform: `translate(${lmPos[i][0].toFixed(1)} ${lmPos[i][1].toFixed(1)}) scale(1.25)` }, lm()); g.addEventListener("click", () => onPick(u)); landG.appendChild(g); }
+      if (lm) { const g = sv("g", { class: "lmark", transform: `translate(${lmPos[i][0].toFixed(1)} ${lmPos[i][1].toFixed(1)}) scale(0.92)` }, lm()); g.addEventListener("click", () => onPick(u)); landG.appendChild(g); }
     });
     // Palmen, Büsche und Steine, die von Wahrzeichen oder Stationen verdeckt würden, weglassen
     svg.querySelectorAll(".deco").forEach(d => { const b = d.getAttribute("data-box").split(",").map(Number); if (taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) d.remove(); });
@@ -1835,10 +1830,10 @@ function treasureMap({ k, units, nextIdx, onPick }) {
       if (d && !done) g.appendChild(sv("circle", { r: 25, class: "part", "stroke-dasharray": `${(d / all * 157).toFixed(1)} 200`, transform: "rotate(-90)" }));
       const label = u.kurz || u.title;
       const txt = sv("text", { x: 0, y: 0, class: "mlabel-t" }, label); stationsG.appendChild(txt);
-      let tw = (txt.getComputedTextLength ? txt.getComputedTextLength() : label.length * 10) + 24; txt.remove();
+      let tw = (txt.getComputedTextLength ? txt.getComputedTextLength() : label.length * 9) + 18; txt.remove();
       if (!tw || tw < 30) tw = label.length * 10.5 + 24;
       // Seite fürs Schild wählen: rechts, links, unten, oben – die erste, die nichts überdeckt
-      const opts = [[34, -18], [-34 - tw, -18], [-tw / 2, 32], [-tw / 2, -70]];
+      const opts = [[34, -18], [-34 - tw, -18], [-tw / 2, 32], [-tw / 2, -70], [26, 14], [-26 - tw, 14], [26, -50], [-26 - tw, -50]];
       // den Platz mit dem größten Abstand zu Stationen, Schildern und Rand nehmen
       const gap = (r, t) => Math.max(t[0] - r[2], r[0] - t[2], t[1] - r[3], r[1] - t[3]);
       let lx = opts[0][0], ly = opts[0][1], best = -Infinity;
@@ -1846,12 +1841,12 @@ function treasureMap({ k, units, nextIdx, onPick }) {
         const r = [x + ox, y + oy, x + ox + tw, y + oy + 36];
         const edge = Math.min(r[0] - 26, MAP_W - 26 - r[2], r[1] - 26, MAP_H - 26 - r[3]);
         const clear = Math.min(edge, ...taken.map(t => gap(r, t)));
-        const score = Math.min(clear, 40) - oi * 2 + (right === (ox > 0) ? 3 : 0);   // bei genug Platz: rechts/links bevorzugt
+        const score = Math.min(clear, 30) - oi * 1.5 + (right === (ox > 0) ? 3 : 0);   // bei genug Platz: rechts/links bevorzugt
         if (score > best) { best = score; lx = ox; ly = oy; }
       });
       taken.push([x + lx, y + ly, x + lx + tw, y + ly + 36]);
-      g.appendChild(sv("rect", { x: lx, y: ly, width: tw, height: 36, rx: 10, class: "mlabel" }));
-      g.appendChild(sv("text", { x: lx + tw / 2, y: ly + 25, class: "mlabel-t" }, label));
+      g.appendChild(sv("rect", { x: lx, y: ly + 3, width: tw, height: 30, rx: 9, class: "mlabel" }));
+      g.appendChild(sv("text", { x: lx + tw / 2, y: ly + 24, class: "mlabel-t" }, label));
       g.addEventListener("click", () => onPick(u));
       g.addEventListener("keydown", e => { if (e.key === "Enter") onPick(u); });
       stationsG.appendChild(g);
