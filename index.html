@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZVmImI/2E5zQGgf1xqsIrBxwEl2RFandmmkXahRztbg='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0sIio/OZA8YnYI5inIiJyU4IZSRdhIe0htqd7S2F0cc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Schreiben üben zwischen den Linien – Druckschrift, Silbenbögen und Schwungübungen für Klasse 1 und 2.">
@@ -336,13 +336,48 @@ details.fold[open] summary::after { content: "▴"; }
 .syl-svg .blink path { animation: blink .65s ease-in-out 4; }
 @keyframes blink { 50% { stroke: #f29a00; stroke-width: 18; } }
 
+/* ---------- Schatzkarte ---------- */
+.tmap-wrap { max-width: 620px; margin: 0 auto; }
+.tmap { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 14px rgba(80, 50, 10, .25)); user-select: none; -webkit-user-select: none; }
+.tmap .waves { animation: waves 7s ease-in-out infinite alternate; }
+@keyframes waves { to { transform: translateX(14px); } }
+.tmap .foam { animation: foam 5s ease-in-out infinite alternate; }
+@keyframes foam { to { opacity: .25; } }
+.tmap .boat { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes bob { 50% { transform: translateY(4px) rotate(-3deg); } }
+.tmap .palm-crown { animation: sway 4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes sway { to { transform: rotate(4deg); } }
+.tmap .map-n { font: 800 15px "Fredoka", sans-serif; fill: #5b3a1a; }
+.mstation { cursor: pointer; }
+.mstation .stone { fill: #fff8e8; stroke: #8b5a2b; stroke-width: 4; }
+.mstation .part { fill: none; stroke: #2f6fde; stroke-width: 5; }
+.mstation.done .stone { fill: #2f6fde; stroke: #1f4fa8; }
+.mstation .chk { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.mstation .snum-map { font: 700 24px "Fredoka", sans-serif; fill: #5b3a1a; text-anchor: middle; }
+.mstation .ring { fill: none; stroke: #f29a00; stroke-width: 5; transform-box: fill-box; transform-origin: center; animation: ring 1.6s ease-in-out infinite; }
+@keyframes ring { 50% { transform: scale(1.18); opacity: .45; } }
+.mstation .mlabel { fill: #fffdf6; stroke: #d8c39a; stroke-width: 2; }
+.mstation .mlabel-t, .tmap .mlabel-t { font: 700 18px "Nunito", sans-serif; fill: #4a3316; text-anchor: middle; }
+.mstation.next .mlabel { stroke: #f29a00; stroke-width: 3; }
+.mstation.arrive .stone { animation: arrive .6s ease 2; transform-box: fill-box; transform-origin: center; }
+@keyframes arrive { 50% { transform: scale(1.2); } }
+.mstation:focus { outline: none; } .mstation:focus .stone { stroke: #f29a00; }
+.map-lino .map-lino-in { animation: breathe 2.4s ease-in-out infinite; transform-origin: 50px 134px; }
+.map-lino.walking .map-lino-in { animation: none; }
+@keyframes breathe { 50% { transform: scaleY(1.035); } }
+.chest .glints { animation: glint 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes glint { 50% { opacity: .2; transform: scale(.85); } }
+.pop { animation: popc .7s ease; transform-box: fill-box; transform-origin: center bottom; }
+@keyframes popc { 40% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .tmap *, .map-lino * { animation: none !important; } }
+
 </style>
 </head>
 <body>
 <div id="app"><div id="view"></div></div><div id="print"></div>
 <script>
 "use strict";
-const VOICE = new Set(["0024cdd0", "008b9095", "00b3fddb", "00b42718", "014f841a", "014fa593", "01d3d838", "021f2d3c", "02bad5bf", "037e5ccf", "038b8a92", "03f5e82b", "03fa163f", "03fbfaa6", "045e9772", "04613227", "0467cc9d", "051e9c0d", "05a373e6", "05ab40bd", "05c25a7b", "05ed79b3", "062b26cf", "065a2de1", "06e009de", "06e05da5", "06eaa224", "06fa361f", "078c062e", "080c65cf", "083c161e", "08417438", "08b34573", "08b9e0d8", "09564548", "09c09e30", "0a20a972", "0a40a608", "0a49e494", "0a7cf250", "0abc220d", "0b185ab6", "0b53a134", "0b5560b3", "0b9b7702", "0bdae1e6", "0be0fc8e", "0c67f3be", "0c8373af", "0cace23e", "0cad1b31", "0cfdd97f", "0d8b0a48", "0e27b6a6", "0e8bda85", "0f145984", "0f1e7386", "0fa3fc12", "107d7ee6", "10c2e603", "10d381a9", "10f46940", "11d88750", "1241a215", "125b0919", "12635179", "126befb6", "1325ded3", "135d030b", "144158b1", "14441db6", "144a4dcd", "148ee939", "14f35d0d", "151350d0", "1619dcff", "1649e94e", "167be79e", "170a9486", "173ea552", "174ad0e8", "1784ad5d", "17b166f3", "18155e42", "182a3cd8", "18321af2", "18b9fe00", "18c6d5a7", "18fcbde1", "194e8365", "1983847a", "198c8282", "19db194d", "1a06d306", "1a56992f", "1a7bedea", "1abf3b4a", "1ad1a3fc", "1ae1aa96", "1c4a34eb", "1c51810d", "1c6bb383", "1ca0f1dc", "1d466696", "1e442c02", "1e80f2d5", "1f2ad6cc", "1f9f31d8", "1fb6c2c9", "209aba64", "20f39e45", "22246667", "22830f50", "22971e09", "239434a6", "2424df67", "24635a98", "24e4e55b", "257e429a", "2598b8a3", "25999158", "264365e8", "264f795b", "268f008c", "26dd8bb9", "275ab331", "279700f4", "28354dfe", "2850aa94", "287ac5f9", "289fa813", "2903162f", "298de0ee", "29babb33", "2be2e301", "2bfdf857", "2c2966b5", "2c61faa6", "2c8477ad", "2ca59a8b", "2d5da189", "2d8a1274", "2e8fcd6b", "2e97c007", "2ef50763", "2f15cea3", "2f99a116", "30074f09", "301e242f", "302a2d4e", "310d5162", "3169f847", "31979bf6", "319e10e5", "31b4557e", "31c34653", "31fc042b", "32b23a1a", "3361dfbb", "3366f049", "33706573", "33d92623", "345e8eea", "355af7f2", "363eb678", "36514326", "365fe622", "366adb0c", "3729862f", "373a69ee", "377438f5", "37c64df7", "37f58686", "382ba080", "38852978", "38a4a8e6", "38a97fbc", "39b26c5c", "3a0115ae", "3abd43d8", "3af50e73", "3b4a281a", "3b911f28", "3ba010f4", "3bcc3ecb", "3bd0bbf9", "3bdae214", "3bdd87ec", "3bf58cd2", "3bf88aba", "3c206dd9", "3c3246db", "3c453eb2", "3c520aa5", "3d0bb18e", "3d45c4b4", "3d47a264", "3d81be27", "3e08eb7c", "3e350a0b", "3e705b3f", "3ef9a784", "3fbcdd5f", "3fd53f73", "3fe20b66", "3feed759", "3ff5931e", "4031bd46", "407f2577", "40cc46aa", "40e8c8be", "411a658a", "41387a9e", "41eeda7f", "41f59644", "42026237", "4220774b", "422bb03e", "4231c06c", "4238b688", "423cf95f", "42454824", "4249c552", "42c0d21b", "42fcc4a6", "438a6d68", "44182bac", "4496c14d", "44a9af67", "44e67b40", "450190b2", "450e1f0e", "451470c9", "451a6bd6", "45485482", "458ad0fc", "45c5f1a7", "46676d7b", "468b7163", "46d54a78", "46f34503", "47069e49", "4717fc8c", "479ef6d7", "47af3901", "47cc51af", "47d0cedd", "47e217fe", "47e6952c", "47eee3f1", "481831f8", "4831c9de", "484ddb8f", "48545c20", "486366aa", "4867e3d8", "48734840", "48d54d9e", "4912c5d6", "492ad496", "49b5c27c", "49f34f12", "4a499e11", "4a60e24d", "4a6afa88", "4a734b66", "4ac56a3f", "4b865eb6", "4b9848fc", "4c208709", "4c31d02a", "4c3d091d", "4c4e523e", "4c52d5a8", "4c67ea24", "4c7e1ee1", "4cf38ce3", "4d064017", "4d4cb4d8", "4d7f0547", "4dae24d3", "4e2a1a8a", "4e49a45d", "4e54caa4", "500039aa", "501cbbbe", "504e588a", "50553805", "5066775f", "50d1f904", "50d561fe", "50f5cfb0", "50ff2768", "514eaf1a", "520ca431", "52a2aa0b", "52d0c466", "52ff2a8e", "535e079a", "53e6a810", "542bcc94", "543659f0", "548d62f6", "54b4a4bc", "54c41ad4", "54ed01ca", "55181296", "570cac10", "57d5653b", "57dff297", "57f542a1", "5804c370", "58299449", "5836603c", "58547550", "58ae5384", "58c89b8d", "58ced086", "592cfa8c", "59cdb662", "59fa75eb", "5a2217a3", "5a6c579d", "5a806b0c", "5aae56aa", "5ad569f4", "5b112e0a", "5bd01aa2", "5bef036d", "5c00e2f2", "5c04c9bc", "5c0cb3ef", "5c1ccea2", "5c23d1c6", "5c3ae3b6", "5c3d224d", "5c47afa9", "5c51b509", "5c547b9c", "5dc4e914", "5dd4ab66", "5e0cb715", "5e2e5173", "5eae5cf6", "5ec9b6b0", "5ed56c66", "5f736a33", "5f91b742", "5f9b9c37", "5fceb60e", "5feb3822", "600d6b93", "602cf9cd", "6045e67c", "6051a78a", "605c5613", "60e9b0df", "61b5eee9", "61eb3b48", "6204d32e", "621cd814", "622e2135", "62366ffa", "62ade3a9", "634c3e7e", "63e0057b", "63f4fd27", "642712f0", "6428c8c1", "642e245b", "644b0a8b", "64548834", "6632d599", "6638d3e2", "6675eb68", "675ee84e", "67a194bb", "67caed35", "67e00bc7", "6822f1b4", "682e2aa7", "6847c28d", "68a5cbf0", "69658268", "6999b9e1", "69e2472e", "6a37bc60", "6bc1c56e", "6bd799a5", "6c6b4da1", "6cc82cac", "6d15d04b", "6db9f555", "6e7462d0", "6eb714ac", "6ebd7cc7", "6eedd012", "6f3d6792", "6f9f7d53", "70cb5b3f", "71030c30", "7142315c", "714b9716", "715dfbb7", "71cdcb2f", "71ec7113", "71fc4044", "729d8a78", "72bc5960", "72bea929", "736b3438", "7410b081", "745cad9f", "7471b3e6", "752d3ce5", "75a9e9c2", "75e6d9bc", "763b8424", "764ba833", "770b52ad", "77ccf260", "784e85ec", "78895e39", "796eec92", "79809424", "79a399e0", "79eb7451", "7a93b8d9", "7b1f7419", "7b9b4217", "7d34f334", "7d5791ac", "7d72ff52", "7d807485", "7da6ee41", "7dab6a5c", "7dc646fa", "7e694a22", "7ebd7174", "7edf6d58", "7f7a158b", "8029232a", "804cbc52", "8058b1c0", "805e33bb", "80f7cb96", "813f2eb1", "81afcb0c", "81dec91e", "82daddc4", "83347efc", "836cf307", "83769690", "83813191", "83a0ca01", "8426fdc8", "866f0109", "867e0a06", "86fc45dd", "87117c04", "8743d722", "88477100", "884b6554", "885392c5", "88e98f8d", "895ca328", "8998f1b7", "8a83826c", "8a840500", "8af5d1d2", "8b49dcee", "8bbb8d39", "8c202cfe", "8c6f0a7b", "8d4b4cd6", "8dfac2ac", "8e0b43d4", "8e4de15a", "8ef0138e", "8f626b06", "8f9890e6", "8f9f0d2f", "8ffd7f9b", "906e6426", "90738df5", "90c691bd", "91052cc9", "910e1f4a", "91147e5b", "91152ccf", "91399241", "91a75af3", "91d174af", "91dd0593", "920f08cd", "920fa79a", "9252b529", "92758508", "92e0fa81", "93d55b20", "944b7ef7", "945092fe", "94d159c8", "94f355d8", "950f762a", "9510bfe6", "954288df", "95cc877b", "95d72015", "964faba0", "96535cba", "973ca62b", "97949b77", "9844e0fe", "98c9fc9a", "9953d644", "99f5743f", "9aa44385", "9b5879a8", "9b703d84", "9bd83a70", "9c439a3e", "9c651331", "9dff1f55", "9e11be1b", "9e1d9a04", "9e7a10ac", "9efa9d9c", "9f0bd91e", "9f7626b9", "9f85abd7", "a026ee2f", "a064a7c4", "a101c840", "a1283f7f", "a13924b0", "a1f32769", "a2968898", "a323a8de", "a35f9289", "a363e6e2", "a36bee83", "a394e31f", "a418e64f", "a43a5373", "a487b72c", "a5005788", "a52129b3", "a56c9a99", "a5a10c0a", "a62cf6ca", "a718e1b6", "a7fc5a40", "a86407f5", "a8b0a7f1", "a8f37d44", "a8f7477c", "a912bc97", "a9bd6736", "aa7202b8", "aa72d75d", "aa7524b1", "ab0306fc", "ab726105", "ac430f0d", "ac8c1335", "ac92ea89", "ad272290", "ad3653ab", "adbcff4b", "addaa161", "ae18661e", "af1eb64b", "af3341c3", "af4cf495", "af52e230", "af803873", "af8b745c", "af9710c3", "afe44c72", "b008675c", "b00ff800", "b0b5a12d", "b0f47445", "b121117e", "b1da2fb3", "b2106d2a", "b276557e", "b2a88b28", "b2bc6a43", "b2d2b9ca", "b3385bb7", "b3499583", "b37b3df7", "b389bf08", "b42c0ebf", "b432cf4f", "b49d63bc", "b4bfde41", "b5029ab2", "b5038273", "b532f28f", "b5a93dda", "b651af7e", "b66d8625", "b67d8e32", "b68af5bb", "b6d15e33", "b70164ba", "b7f756ef", "b7fae597", "b8003c9c", "b8575cbf", "b8db380c", "b99fc926", "bab43184", "bae62e25", "baff8392", "bb268eca", "bb307305", "bbb4906d", "bbeb1c69", "bc6593a1", "bceec610", "bd30762b", "bd6ad175", "bd7b3de7", "bd7f6a74", "bdbc4e80", "be26fa6b", "be41c0df", "be5d2d24", "beb5fcb3", "bed8f94e", "bee6380d", "bf053490", "bf76eaa2", "bfa89643", "c0064a83", "c00bf080", "c0102739", "c0354917", "c0477ab8", "c0ad4d82", "c1076be7", "c15a8436", "c1c8eac7", "c208364d", "c2102a5f", "c2f537a5", "c362c7a9", "c3e9f4b6", "c3fdbeac", "c40bf6cc", "c4731f1a", "c4786ad3", "c4bc8f36", "c4bf57b9", "c4da6e99", "c531b83f", "c6c5414b", "c6e99ffa", "c702b708", "c70f6b73", "c72cb7d2", "c7869dbf", "c7878661", "c7d88d69", "c82ce0ef", "c84ee765", "c852c369", "c8e4a51a", "c98f4557", "ca0c003e", "ca89ba8a", "cae3e2bc", "caee1f2a", "cb295d06", "cb3c3e0a", "cb5505bd", "cb967dd5", "cbad5d91", "cbb420b5", "cbd17f42", "cbf377e9", "cc01b6ca", "cc0c0364", "cc271075", "cc2fb701", "cc4bc577", "cc63d4ea", "cc976e93", "cd577dce", "cd813a5e", "ce3e27c2", "cead624a", "cf04e5d0", "cf40fbe1", "cf6288a6", "cffcb8b1", "d1599170", "d15c0148", "d174cb4f", "d1c65f6b", "d2abbdea", "d2dfe9f3", "d2ee57e4", "d2f18685", "d347e508", "d37d7475", "d3b008b9", "d3fdd7dc", "d4479a34", "d463489c", "d478913d", "d4ad6bbc", "d51c9144", "d5ad6d4f", "d6663302", "d6708ecf", "d69804ed", "d6ebd410", "d73f5028", "d81ada5d", "d83d75b3", "d92c3c1a", "d93dc430", "d97010e1", "d9821877", "d98b0d4a", "da48ad3c", "da86bba8", "dabac954", "dac9481a", "dae0b446", "dae16c67", "db0bade6", "db1d2098", "db75db2a", "db7d196a", "dbc1fe4a", "dc971c73", "dd146306", "dd30b69d", "dd7ac74b", "ddacda69", "de4e1f6f", "dec9d8b5", "df5460b9", "df86435b", "e04f742d", "e0873510", "e18ac923", "e252cbf2", "e2f41904", "e41ab354", "e44818c7", "e44b21d7", "e5165696", "e54bdabf", "e5b37236", "e5e4dc63", "e7e6b5a1", "e825b612", "e8916726", "e9684b64", "ea72d64d", "ea867f6c", "eaabc6c6", "ead4697b", "eb5d172b", "eba397fe", "ec2c3756", "ec4988dc", "eda1868c", "ee3235d4", "f004429a", "f026197a", "f0a69589", "f125a721", "f1dc7293", "f1f8f27b", "f20f1b6a", "f2574736", "f295bc8c", "f2cc4df4", "f3165cfe", "f3fe05dd", "f4151d69", "f43c6da5", "f480c049", "f54014b7", "f6b27ed0", "f6df0c74", "f6e3bee8", "f757effd", "f7c152d2", "f7cc7f71", "f85204dc", "f98590b1", "f9a0aead", "f9d527ca", "fa42137e", "fa6bc643", "fade0d6c", "fb0ced6b", "fb1264c2", "fbb43a06", "fca49e1a", "fd2ac892", "fd48705a", "fe0d6dbe", "fe8a2af4", "fe98ac0d", "fecf7077", "ff835f38", "ff884f0c"]);
+const VOICE = new Set(["0024cdd0", "008b9095", "00b3fddb", "00b42718", "014f841a", "014fa593", "01d3d838", "021f2d3c", "02bad5bf", "037e5ccf", "038b8a92", "03f5e82b", "03fa163f", "03fbfaa6", "045e9772", "04613227", "0467cc9d", "051e9c0d", "05a373e6", "05ab40bd", "05c25a7b", "05ed79b3", "062b26cf", "065a2de1", "06e009de", "06e05da5", "06eaa224", "06fa361f", "078c062e", "080c65cf", "083c161e", "08417438", "08b34573", "08b9e0d8", "09564548", "09c09e30", "0a20a972", "0a40a608", "0a49e494", "0a7cf250", "0abc220d", "0b185ab6", "0b53a134", "0b5560b3", "0b9b7702", "0bdae1e6", "0be0fc8e", "0c67f3be", "0c8373af", "0cace23e", "0cad1b31", "0cfdd97f", "0d8b0a48", "0e27b6a6", "0e8bda85", "0f145984", "0f1e7386", "0fa3fc12", "107d7ee6", "10c2e603", "10d381a9", "10f46940", "11d88750", "1241a215", "125b0919", "12635179", "126befb6", "1325ded3", "135d030b", "144158b1", "14441db6", "144a4dcd", "148ee939", "14f35d0d", "151350d0", "1619dcff", "1649e94e", "167be79e", "170a9486", "173ea552", "174ad0e8", "1784ad5d", "17b166f3", "18155e42", "182a3cd8", "18321af2", "18b9fe00", "18c6d5a7", "18fcbde1", "194e8365", "1983847a", "198c8282", "19db194d", "1a06d306", "1a56992f", "1a7bedea", "1abf3b4a", "1ad1a3fc", "1ae1aa96", "1c4a34eb", "1c51810d", "1c6bb383", "1ca0f1dc", "1d466696", "1e442c02", "1e80f2d5", "1f2ad6cc", "1f9f31d8", "1fb6c2c9", "209aba64", "20f39e45", "22246667", "22830f50", "22971e09", "239434a6", "2424df67", "24635a98", "24e4e55b", "257e429a", "2598b8a3", "25999158", "264365e8", "264f795b", "268f008c", "26dd8bb9", "275ab331", "279700f4", "28354dfe", "2850aa94", "287ac5f9", "289fa813", "2903162f", "298de0ee", "29babb33", "2be2e301", "2bfdf857", "2c2966b5", "2c61faa6", "2c8477ad", "2ca59a8b", "2d5da189", "2d8a1274", "2e8fcd6b", "2e97c007", "2ef50763", "2f15cea3", "2f99a116", "30074f09", "301e242f", "302a2d4e", "310d5162", "3169f847", "31979bf6", "319e10e5", "31b4557e", "31c34653", "31fc042b", "32b23a1a", "3361dfbb", "3366f049", "33706573", "33d92623", "345e8eea", "355af7f2", "363eb678", "36514326", "365fe622", "366adb0c", "3729862f", "373a69ee", "377438f5", "37c64df7", "37f58686", "382ba080", "38852978", "38a4a8e6", "38a97fbc", "39b26c5c", "3a0115ae", "3abd43d8", "3af50e73", "3b4a281a", "3b911f28", "3ba010f4", "3bcc3ecb", "3bd0bbf9", "3bdae214", "3bdd87ec", "3bf58cd2", "3bf88aba", "3c206dd9", "3c3246db", "3c453eb2", "3c520aa5", "3d0bb18e", "3d45c4b4", "3d47a264", "3d81be27", "3e08eb7c", "3e350a0b", "3e705b3f", "3ef9a784", "3fbcdd5f", "3fd53f73", "3fe20b66", "3feed759", "3ff5931e", "4031bd46", "407f2577", "40cc46aa", "40e8c8be", "411a658a", "41387a9e", "41eeda7f", "41f59644", "42026237", "4220774b", "422bb03e", "4231c06c", "4238b688", "423cf95f", "42454824", "4249c552", "42c0d21b", "42fcc4a6", "438a6d68", "44182bac", "4496c14d", "44a9af67", "44e67b40", "450190b2", "450e1f0e", "451470c9", "451a6bd6", "45485482", "458ad0fc", "45c5f1a7", "46676d7b", "468b7163", "46d54a78", "46f34503", "47069e49", "4717fc8c", "479ef6d7", "47af3901", "47cc51af", "47d0cedd", "47e217fe", "47e6952c", "47eee3f1", "481831f8", "4831c9de", "484ddb8f", "48545c20", "486366aa", "4867e3d8", "48734840", "48d54d9e", "4912c5d6", "492ad496", "49b5c27c", "49f34f12", "4a499e11", "4a60e24d", "4a6afa88", "4a734b66", "4ac56a3f", "4b865eb6", "4b9848fc", "4c208709", "4c31d02a", "4c3d091d", "4c4e523e", "4c52d5a8", "4c67ea24", "4c7e1ee1", "4cf38ce3", "4d064017", "4d4cb4d8", "4d7f0547", "4dae24d3", "4e2a1a8a", "4e49a45d", "4e54caa4", "500039aa", "501cbbbe", "504e588a", "50553805", "5066775f", "50d1f904", "50d561fe", "50f5cfb0", "50ff2768", "514eaf1a", "520ca431", "52a2aa0b", "52d0c466", "52ff2a8e", "535e079a", "53e6a810", "53ee2e8e", "542bcc94", "543659f0", "548d62f6", "54b4a4bc", "54c41ad4", "54ed01ca", "55181296", "570cac10", "57d5653b", "57dff297", "57f542a1", "5804c370", "58299449", "5836603c", "58547550", "58ae5384", "58c89b8d", "58ced086", "592cfa8c", "59cdb662", "59fa75eb", "5a2217a3", "5a6c579d", "5a806b0c", "5aae56aa", "5ad569f4", "5b112e0a", "5bd01aa2", "5bef036d", "5c00e2f2", "5c04c9bc", "5c0cb3ef", "5c1ccea2", "5c23d1c6", "5c3ae3b6", "5c3d224d", "5c47afa9", "5c51b509", "5c547b9c", "5dc4e914", "5dd4ab66", "5e0cb715", "5e2e5173", "5eae5cf6", "5ec9b6b0", "5ed56c66", "5f736a33", "5f91b742", "5f9b9c37", "5fceb60e", "5feb3822", "600d6b93", "602cf9cd", "6045e67c", "6051a78a", "605c5613", "60e9b0df", "61b5eee9", "61eb3b48", "6204d32e", "621cd814", "622e2135", "62366ffa", "62ade3a9", "634c3e7e", "63e0057b", "63f4fd27", "642712f0", "6428c8c1", "642e245b", "644b0a8b", "64548834", "6632d599", "6638d3e2", "6675eb68", "675ee84e", "67a194bb", "67caed35", "67e00bc7", "6822f1b4", "682e2aa7", "6847c28d", "68a5cbf0", "69658268", "6999b9e1", "69e2472e", "6a37bc60", "6bc1c56e", "6bd799a5", "6c6b4da1", "6cc82cac", "6d15d04b", "6db9f555", "6e7462d0", "6eb714ac", "6ebd7cc7", "6eedd012", "6f3d6792", "6f9f7d53", "70cb5b3f", "71030c30", "7142315c", "714b9716", "715dfbb7", "71cdcb2f", "71ec7113", "71fc4044", "729d8a78", "72bc5960", "72bea929", "736b3438", "7410b081", "745cad9f", "7471b3e6", "752d3ce5", "75a9e9c2", "75e6d9bc", "763b8424", "764ba833", "770b52ad", "77ccf260", "784e85ec", "78895e39", "796eec92", "79809424", "79a399e0", "79eb7451", "7a93b8d9", "7b1f7419", "7b9b4217", "7d34f334", "7d5791ac", "7d72ff52", "7d807485", "7da6ee41", "7dab6a5c", "7dc646fa", "7e694a22", "7ebd7174", "7edf6d58", "7f7a158b", "8029232a", "804cbc52", "8058b1c0", "805e33bb", "80f7cb96", "813f2eb1", "81afcb0c", "81dec91e", "82daddc4", "83347efc", "836cf307", "83769690", "83813191", "83a0ca01", "8426fdc8", "866f0109", "867e0a06", "86fc45dd", "87117c04", "8743d722", "88477100", "884b6554", "885392c5", "88e98f8d", "895ca328", "8998f1b7", "8a83826c", "8a840500", "8af5d1d2", "8b49dcee", "8bbb8d39", "8c202cfe", "8c6f0a7b", "8d4b4cd6", "8dfac2ac", "8e0b43d4", "8e4de15a", "8ef0138e", "8f626b06", "8f9890e6", "8f9f0d2f", "8ffd7f9b", "906e6426", "90738df5", "90c691bd", "91052cc9", "910e1f4a", "91147e5b", "91152ccf", "91399241", "91a75af3", "91d174af", "91dd0593", "920f08cd", "920fa79a", "9252b529", "92758508", "92e0fa81", "93d55b20", "944b7ef7", "945092fe", "94d159c8", "94f355d8", "950f762a", "9510bfe6", "954288df", "95cc877b", "95d72015", "964faba0", "96535cba", "973ca62b", "97949b77", "9844e0fe", "98c9fc9a", "9953d644", "99f5743f", "9aa44385", "9b5879a8", "9b703d84", "9bd83a70", "9c439a3e", "9c651331", "9dff1f55", "9e11be1b", "9e1d9a04", "9e7a10ac", "9efa9d9c", "9f0bd91e", "9f7626b9", "9f85abd7", "a026ee2f", "a064a7c4", "a101c840", "a1283f7f", "a13924b0", "a1f32769", "a2968898", "a323a8de", "a35f9289", "a363e6e2", "a36bee83", "a394e31f", "a418e64f", "a43a5373", "a487b72c", "a5005788", "a52129b3", "a56c9a99", "a5a10c0a", "a62cf6ca", "a718e1b6", "a7fc5a40", "a86407f5", "a8b0a7f1", "a8f37d44", "a8f7477c", "a912bc97", "a9bd6736", "aa7202b8", "aa72d75d", "aa7524b1", "ab0306fc", "ab726105", "ac430f0d", "ac8c1335", "ac92ea89", "ad272290", "ad3653ab", "adbcff4b", "addaa161", "ae18661e", "af1eb64b", "af3341c3", "af4cf495", "af52e230", "af803873", "af8b745c", "af9710c3", "afe44c72", "b008675c", "b00ff800", "b0b5a12d", "b0f47445", "b121117e", "b1da2fb3", "b2106d2a", "b276557e", "b2a88b28", "b2bc6a43", "b2d2b9ca", "b3385bb7", "b3499583", "b37b3df7", "b389bf08", "b42c0ebf", "b432cf4f", "b49d63bc", "b4bfde41", "b5029ab2", "b5038273", "b532f28f", "b5a93dda", "b651af7e", "b66d8625", "b67d8e32", "b68af5bb", "b6d15e33", "b70164ba", "b7f756ef", "b7fae597", "b8003c9c", "b8575cbf", "b8db380c", "b99fc926", "bab43184", "bae62e25", "baff8392", "bb268eca", "bb307305", "bbb4906d", "bbeb1c69", "bc6593a1", "bceec610", "bd30762b", "bd6ad175", "bd7b3de7", "bd7f6a74", "bdbc4e80", "be26fa6b", "be41c0df", "be5d2d24", "beb5fcb3", "bed8f94e", "bee6380d", "bf053490", "bf76eaa2", "bfa89643", "c0064a83", "c00bf080", "c0102739", "c0354917", "c0477ab8", "c0ad4d82", "c1076be7", "c15a8436", "c1c8eac7", "c208364d", "c2102a5f", "c2f537a5", "c362c7a9", "c3e9f4b6", "c3fdbeac", "c40bf6cc", "c4731f1a", "c4786ad3", "c4bc8f36", "c4bf57b9", "c4da6e99", "c531b83f", "c6c5414b", "c6e99ffa", "c702b708", "c70f6b73", "c72cb7d2", "c7869dbf", "c7878661", "c7d88d69", "c82ce0ef", "c84ee765", "c852c369", "c8e4a51a", "c98f4557", "ca0c003e", "ca89ba8a", "cae3e2bc", "caee1f2a", "cb295d06", "cb3c3e0a", "cb5505bd", "cb967dd5", "cbad5d91", "cbb420b5", "cbd17f42", "cbf377e9", "cc01b6ca", "cc0c0364", "cc271075", "cc2fb701", "cc4bc577", "cc63d4ea", "cc976e93", "cd577dce", "cd813a5e", "ce3e27c2", "cead624a", "cf04e5d0", "cf40fbe1", "cf6288a6", "cffcb8b1", "d1599170", "d15c0148", "d174cb4f", "d1c65f6b", "d2abbdea", "d2dfe9f3", "d2ee57e4", "d2f18685", "d347e508", "d37d7475", "d3b008b9", "d3fdd7dc", "d4479a34", "d463489c", "d478913d", "d4ad6bbc", "d51c9144", "d5ad6d4f", "d6663302", "d6708ecf", "d69804ed", "d6ebd410", "d73f5028", "d81ada5d", "d83d75b3", "d92c3c1a", "d93dc430", "d97010e1", "d9821877", "d98b0d4a", "da48ad3c", "da86bba8", "dabac954", "dac9481a", "dae0b446", "dae16c67", "db0bade6", "db1d2098", "db75db2a", "db7d196a", "dbc1fe4a", "dc971c73", "dd146306", "dd30b69d", "dd7ac74b", "ddacda69", "de4e1f6f", "dec9d8b5", "df5460b9", "df86435b", "e04f742d", "e0873510", "e18ac923", "e252cbf2", "e2f41904", "e41ab354", "e44818c7", "e44b21d7", "e4d2280e", "e5165696", "e54bdabf", "e5b37236", "e5e4dc63", "e7e6b5a1", "e825b612", "e8916726", "e9684b64", "ea72d64d", "ea867f6c", "eaabc6c6", "ead4697b", "eb5d172b", "eba397fe", "ec2c3756", "ec4988dc", "eda1868c", "ee3235d4", "f004429a", "f026197a", "f0a69589", "f125a721", "f1dc7293", "f1f8f27b", "f20f1b6a", "f2574736", "f295bc8c", "f2cc4df4", "f3165cfe", "f3fe05dd", "f4151d69", "f43c6da5", "f480c049", "f54014b7", "f6b27ed0", "f6df0c74", "f6e3bee8", "f757effd", "f7c152d2", "f7cc7f71", "f85204dc", "f98590b1", "f9a0aead", "f9d527ca", "fa42137e", "fa6bc643", "fade0d6c", "fb0ced6b", "fb1264c2", "fbb43a06", "fca49e1a", "fd2ac892", "fd48705a", "fe0d6dbe", "fe8a2af4", "fe98ac0d", "fecf7077", "ff835f38", "ff884f0c"]);
 /* =====================================================================
    ZWISCHEN DEN ZEILEN – Grundbausteine
    DOM-Helfer, Speicher, Töne, Vorlesen (Aufnahme oder Browser-Stimme), Navigation
@@ -424,8 +459,27 @@ function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch 
    Jeder Sprechtext hat einen Fingerabdruck (FNV-1a). Liegt voice/<hash>.mp3 vor (tools/voice.js),
    wird die Aufnahme gespielt, sonst die Stimme des Browsers. VOICE wird beim Bauen erzeugt. */
 function vkey(text) { let x = 0x811c9dc5; for (const ch of String(text).trim()) { x ^= ch.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16).padStart(8, "0"); }
-let voiceAudio = null, speakToken = 0;
-function stopSpeech() { speakToken++; try { speechSynthesis.cancel(); } catch (e) {} if (voiceAudio) { try { voiceAudio.pause(); } catch (e) {} voiceAudio = null; } }
+let voiceAudio = null, voiceSrc = null, speakToken = 0;
+const clipBuf = {};
+function stopSpeech() {
+  speakToken++; try { speechSynthesis.cancel(); } catch (e) {}
+  if (voiceAudio) { try { voiceAudio.pause(); } catch (e) {} voiceAudio = null; }
+  if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; }
+}
+/* Aufnahme über Web Audio abspielen: der Audio-Kanal wird beim ersten Antippen freigeschaltet und darf
+   danach auch mehrere Aufnahmen hintereinander spielen (sonst blockieren Tablets/Handys die zweite) */
+async function playClip(k, myToken) {
+  const c = ac(); if (!c) throw new Error("kein Audio");
+  let b = clipBuf[k];
+  if (!b) { const r = await fetch("voice/" + k + ".mp3"); if (!r.ok) throw new Error("fehlt"); b = clipBuf[k] = await c.decodeAudioData(await r.arrayBuffer()); }
+  if (myToken !== speakToken) return;
+  await new Promise(res => {
+    const src = c.createBufferSource(), g = c.createGain(); src.buffer = b; g.gain.value = Math.min(1, S.volume / 100);
+    src.connect(g); g.connect(c.destination); voiceSrc = src;
+    src.onended = res; src.start();
+    setTimeout(res, b.duration * 1000 + 1200);   // Sicherheitsnetz, falls der Kanal noch gesperrt ist
+  });
+}
 /* Browser-Stimme: Silbentrenner als kleine Pausen sprechen */
 const sayable = t => String(t).replace(/\s*–\s*/g, ", ").replace(/…/g, ", ");
 function speakOne(text, rate = 0.9) {
@@ -443,8 +497,13 @@ function speakOne(text, rate = 0.9) {
     };
     const k = vkey(text);
     if (typeof VOICE !== "undefined" && VOICE.has(k)) {
-      const a = new Audio("voice/" + k + ".mp3"); voiceAudio = a; a.volume = Math.min(1, S.volume / 100);
-      a.onended = fin; a.onerror = browser; const p = a.play(); if (p && p.catch) p.catch(browser);
+      // 1. Web Audio, 2. Audio-Element, 3. erst wenn die Aufnahme gar nicht lädt: Gerätestimme
+      const html = () => {
+        const a = new Audio("voice/" + k + ".mp3"); voiceAudio = a; a.volume = Math.min(1, S.volume / 100);
+        a.onended = fin; a.onerror = browser;
+        const p = a.play(); if (p && p.catch) p.catch(err => (err && err.name === "NotAllowedError") ? fin() : browser());
+      };
+      playClip(k, speakToken).then(fin, html);
     } else browser();
   });
 }
@@ -472,7 +531,33 @@ function render(name, params, push) {
 }
 function go(name, params) { render(name, params, true); }
 function back() { if (history.state && history.length > 1) history.back(); else render("home", {}, false); }
-window.addEventListener("popstate", e => { const st = e.state; render(st && st.name ? st.name : "home", st && st.params, false); });
+/* Zurück-Geste/-Taste: Schritt für Schritt zurück. Ganz unten liegt ein Schutz-Eintrag –
+   kommt man dort an (Zurück auf der ersten Startseite), fragt ein kurzes Fenster, ob man gehen möchte. */
+let leaving = false;
+window.addEventListener("popstate", e => {
+  const st = e.state;
+  const open = document.querySelectorAll(".modal-bg");
+  if (st && st.guard) {
+    if (leaving) return;
+    open.forEach(m => m.remove());
+    askLeave(); return;
+  }
+  if (open.length) { open.forEach(m => m.remove()); return; }   // offenes Fenster: nur schließen
+  if (st && st.modal) { history.back(); return; }                 // Eintrag eines schon geschlossenen Fensters überspringen
+  render(st && st.name ? st.name : "home", st && st.params, false);
+});
+/* Fenster öffnen: eigener Verlaufseintrag, damit „Zurück“ zuerst das Fenster schließt */
+function pushModal() { try { history.pushState(Object.assign({}, curScreen, { modal: true }), ""); } catch (e) {} }
+function askLeave() {
+  const stay = () => { bg.remove(); try { history.pushState({ name: "home", params: {} }, ""); } catch (e) {} render("home", {}, false); };
+  const bg = h("div", { class: "modal-bg", onclick: e => { if (e.target === bg) stay(); } });
+  bg.appendChild(h("div", { class: "modal center-modal" },
+    h("h2", null, "Möchtest du die Seite verlassen?"),
+    h("div", { class: "row center" },
+      h("button", { class: "btn green big", onclick: stay }, "Hierbleiben"),
+      h("button", { class: "btn ghost", onclick: () => { leaving = true; bg.remove(); history.back(); } }, "Verlassen"))));
+  document.body.appendChild(bg);
+}
 
 /* Kopfzeile eines Bildschirms */
 function topbar(title, opts = {}) {
@@ -1269,9 +1354,9 @@ const SAY = {
   sylTrenn: "Wo kannst du das Wort trennen? Tippe zwischen die Buchstaben. Dann drücke auf Fertig.",
   sylTrennMissing: "Da fehlt noch eine Trennung.",
   sylTrennWrong: "An dieser Stelle trennt man nicht.",
-  sylKing: "In jeder Silbe wohnt ein König. Das ist der Selbstlaut, zum Beispiel a, e, i, o oder u. Tippe in jeder Silbe den König an.",
+  sylKing: "In jeder Silbe sitzt ein Pilot. Das ist der Selbstlaut, zum Beispiel a, e, i, o oder u. Tippe in jeder Silbe den Piloten an.",
   sylTip: "Hör genau hin:",
-  sylKingTip: "Schau, wo es blinkt. Das sind die Selbstlaute.",
+  sylKingTip: "Schau, wo es blinkt. Das sind die Piloten.",
   sylKingWrong: "Das ist kein Selbstlaut.",
   sylSame: "Welche Wörter haben die gleiche Silbe? Tippe sie an.",
   copyWord: "Schreibe das Wort ab. Schreibe jeden Buchstaben in ein Kästchen.",
@@ -1308,8 +1393,9 @@ const praise = () => pick(PRAISE);
 /* =====================================================================
    LINO – der Stift (Maskottchen)
    ===================================================================== */
-function lino(size = 72, mood = "happy") {
-  const svg = sv("svg", { viewBox: "0 0 100 140", width: size, height: size * 1.4, class: "lino-svg", "aria-hidden": "true" },
+/* Linos Form (Koordinaten 0..100 × 0..140, Bleistiftspitze bei 50/134) */
+function linoShapes(mood = "happy") {
+  return [
     // Radiergummi + Hülse
     sv("rect", { x: 26, y: 6, width: 48, height: 18, rx: 8, fill: "#ff8fab" }),
     sv("rect", { x: 24, y: 22, width: 52, height: 10, fill: "#c9ced6" }),
@@ -1325,7 +1411,10 @@ function lino(size = 72, mood = "happy") {
     sv("circle", { cx: 33, cy: 72, r: 4.5, fill: "#ff9b85", opacity: .6 }), sv("circle", { cx: 67, cy: 72, r: 4.5, fill: "#ff9b85", opacity: .6 }),
     mood === "wow"
       ? sv("ellipse", { cx: 50, cy: 78, rx: 6, ry: 7, fill: "#24324a" })
-      : sv("path", { d: mood === "think" ? "M42 78 Q50 74 58 78" : "M40 74 Q50 86 60 74", fill: "none", stroke: "#24324a", "stroke-width": 3.5, "stroke-linecap": "round" }));
+      : sv("path", { d: mood === "think" ? "M42 78 Q50 74 58 78" : "M40 74 Q50 86 60 74", fill: "none", stroke: "#24324a", "stroke-width": 3.5, "stroke-linecap": "round" })];
+}
+function lino(size = 72, mood = "happy") {
+  const svg = sv("svg", { viewBox: "0 0 100 140", width: size, height: size * 1.4, class: "lino-svg", "aria-hidden": "true" }, linoShapes(mood));
   return h("div", { class: "lino" }, svg);
 }
 /* Lino mit Sprechblase und Vorlese-Knopf */
@@ -1358,7 +1447,7 @@ const LG = [["m", "a", "l", "i", "o"], ["s", "e", "r", "n", "t"], ["u", "h", "d"
 const letterSteps = ks => ks.map(k => ({ t: "Buchstabe " + (hasUpper(LETTER_BY[k]) ? LETTER_BY[k][0] + " " : "") + k, s: "letter", p: { k } }));
 
 const UNITS = [
-  { id: "k1-haus", k: 1, icon: "🏠", title: "Das Linienhaus", dauer: "1–2 Stunden",
+  { id: "k1-haus", kurz: "Linienhaus", k: 1, icon: "🏠", title: "Das Linienhaus", dauer: "1–2 Stunden",
     ziel: "Die Kinder kennen die drei Bereiche der Lineatur (Dach, Erdgeschoss, Keller) und wissen, welche Buchstaben wohin reichen.",
     kc: [KC.haltung, KC.schrift],
     ablauf: [
@@ -1369,7 +1458,7 @@ const UNITS = [
     tipps: "Für Kinder mit wenig Feinmotorik zuerst groß in der Luft und auf dem Tisch schwingen lassen.",
     steps: [{ t: "Das Linienhaus kennenlernen", s: "house", p: {} }, { t: "Wo wohnt der Buchstabe?", s: "houseGame", p: { lvl: 1 } }, { t: "Wellen im Erdgeschoss", s: "swing", p: { id: "welle" } }],
     sheet: { type: "swing", id: "welle" } },
-  { id: "k1-schwung", k: 1, icon: "〰️", title: "Schwungübungen", dauer: "laufend, je 10 Minuten",
+  { id: "k1-schwung", kurz: "Schwünge", k: 1, icon: "〰️", title: "Schwungübungen", dauer: "laufend, je 10 Minuten",
     ziel: "Die Kinder üben flüssige Bewegungen in der Schreibrichtung (von links nach rechts, Kreise links herum) als Vorbereitung auf die Buchstabenformen.",
     kc: [KC.haltung],
     ablauf: [
@@ -1379,7 +1468,7 @@ const UNITS = [
     tipps: "Girlanden bereiten u, w vor, Bögen n, m, h; Kreise a, d, g, o; Schleifen später die verbundene Schrift.",
     steps: ["girlande", "arkade", "zacke", "kreis", "schleife", "spirale"].map(id => ({ t: SWINGS.find(x => x.id === id).name, s: "swing", p: { id } })),
     sheet: { type: "swing", id: "girlande" } },
-  { id: "k1-silben", k: 1, icon: "👏", title: "Silben schwingen", dauer: "2–3 Stunden",
+  { id: "k1-silben", kurz: "Silben", k: 1, icon: "👏", title: "Silben schwingen", dauer: "2–3 Stunden",
     ziel: "Die Kinder gliedern Wörter in Sprechsilben, klatschen und schwingen sie und zeichnen Silbenbögen.",
     kc: [KC.silben],
     ablauf: [
@@ -1390,7 +1479,7 @@ const UNITS = [
     tipps: "Langsam und deutlich sprechen; beim Schwingen den Arm von links nach rechts bewegen.",
     steps: [{ t: "Silben zählen", s: "sylCount", p: { lvl: 1 } }, { t: "Silbenbögen ziehen", s: "sylSwing", p: { lvl: 1 } }, { t: "Silben legen", s: "sylPuzzle", p: { lvl: 1 } }],
     sheet: { type: "syl", lvl: 1 } },
-  { id: "k1-b1", k: 1, icon: "✏️", title: "Erste Buchstaben: M, A, L, I, O", dauer: "je Buchstabe 1–2 Stunden",
+  { id: "k1-b1", kurz: "M A L I O", k: 1, icon: "✏️", title: "Erste Buchstaben: M, A, L, I, O", dauer: "je Buchstabe 1–2 Stunden",
     ziel: "Die Kinder schreiben die Buchstaben form- und lagegerecht mit richtiger Strichfolge und Schreibrichtung.",
     kc: [KC.schrift],
     ablauf: [
@@ -1401,19 +1490,19 @@ const UNITS = [
     tipps: "Bei den Buchstaben-Seiten oben „Zeig’s mir“ antippen: Lino schreibt den Buchstaben langsam vor.",
     steps: letterSteps(LG[0]).concat([{ t: "Wörter: Mama, Oma, Lama, Limo", s: "wordTrace", p: { words: ["Mama", "Oma", "Lama", "Limo"] } }]),
     sheet: { type: "letter", k: "m" } },
-  { id: "k1-b2", k: 1, icon: "✏️", title: "Buchstaben S, E, R, N, T", dauer: "je Buchstabe 1–2 Stunden", ziel: "Wie Einheit „Erste Buchstaben“ – mit den nächsten Buchstaben des Lehrgangs.", kc: [KC.schrift],
+  { id: "k1-b2", kurz: "S E R N T", k: 1, icon: "✏️", title: "Buchstaben S, E, R, N, T", dauer: "je Buchstabe 1–2 Stunden", ziel: "Wie Einheit „Erste Buchstaben“ – mit den nächsten Buchstaben des Lehrgangs.", kc: [KC.schrift],
     ablauf: [["Ablauf", "Wie bei den ersten Buchstaben: vorstellen, vormachen, groß nachspuren, in der Zeile, allein, Wörter."]], tipps: "Das s ist schwierig – oben rechts anfangen, erst nach links, dann nach rechts unten.",
     steps: letterSteps(LG[1]).concat([{ t: "Wörter: Rose, Nase, Esel, Tomate", s: "wordTrace", p: { words: ["Rose", "Nase", "Esel", "Tomate"] } }]), sheet: { type: "letter", k: "s" } },
-  { id: "k1-b3", k: 1, icon: "✏️", title: "Buchstaben U, H, D, K, W", dauer: "je Buchstabe 1–2 Stunden", ziel: "Weitere Buchstaben form- und lagegerecht schreiben.", kc: [KC.schrift],
+  { id: "k1-b3", kurz: "U H D K W", k: 1, icon: "✏️", title: "Buchstaben U, H, D, K, W", dauer: "je Buchstabe 1–2 Stunden", ziel: "Weitere Buchstaben form- und lagegerecht schreiben.", kc: [KC.schrift],
     ablauf: [["Ablauf", "Vorstellen, vormachen, groß nachspuren, in der Zeile, allein, Wörter."]], tipps: "h, d und k gehen bis ins Dach – im Linienhaus zeigen lassen.",
     steps: letterSteps(LG[2]).concat([{ t: "Wörter: Hut, Hund, Kuh, Wal", s: "wordTrace", p: { words: ["Hut", "Hund", "Kuh", "Wal"] } }]), sheet: { type: "letter", k: "h" } },
-  { id: "k1-b4", k: 1, icon: "✏️", title: "Buchstaben F, B, G, P, Z", dauer: "je Buchstabe 1–2 Stunden", ziel: "Weitere Buchstaben – mit Buchstaben, die in den Keller gehen (g, p).", kc: [KC.schrift],
+  { id: "k1-b4", kurz: "F B G P Z", k: 1, icon: "✏️", title: "Buchstaben F, B, G, P, Z", dauer: "je Buchstabe 1–2 Stunden", ziel: "Weitere Buchstaben – mit Buchstaben, die in den Keller gehen (g, p).", kc: [KC.schrift],
     ablauf: [["Ablauf", "Vorstellen, vormachen, groß nachspuren, in der Zeile, allein, Wörter."]], tipps: "b und d nicht verwechseln: erst der Bauch beim d, erst der Strich beim b.",
     steps: letterSteps(LG[3]).concat([{ t: "Wörter: Bus, Ball, Zelt, Gabel", s: "wordTrace", p: { words: ["Bus", "Ball", "Zelt", "Gabel"] } }]), sheet: { type: "letter", k: "b" } },
-  { id: "k1-b5", k: 1, icon: "✏️", title: "J, V, Umlaute, ß und seltene Buchstaben", dauer: "2–4 Stunden", ziel: "Die restlichen Buchstaben kennen und schreiben (Ä, Ö, Ü, ß, C, X, Y, Q).", kc: [KC.schrift],
+  { id: "k1-b5", kurz: "J V Ä Ö Ü …", k: 1, icon: "✏️", title: "J, V, Umlaute, ß und seltene Buchstaben", dauer: "2–4 Stunden", ziel: "Die restlichen Buchstaben kennen und schreiben (Ä, Ö, Ü, ß, C, X, Y, Q).", kc: [KC.schrift],
     ablauf: [["Ablauf", "Kürzer einführen; Umlaute als „Buchstabe mit zwei Punkten im Dach“ zeigen."]], tipps: "Seltene Buchstaben dürfen auch nur nachgespurt werden.",
     steps: letterSteps(LG[4]), sheet: { type: "letter", k: "j" } },
-  { id: "k1-woerter", k: 1, icon: "📝", title: "Erste Wörter schreiben", dauer: "2–3 Stunden",
+  { id: "k1-woerter", kurz: "Erste Wörter", k: 1, icon: "📝", title: "Erste Wörter schreiben", dauer: "2–3 Stunden",
     ziel: "Die Kinder schreiben kurze Wörter gut lesbar in die Lineatur und vergleichen mit der richtigen Schreibweise.",
     kc: [KC.woerter, KC.silben],
     ablauf: [
@@ -1424,42 +1513,42 @@ const UNITS = [
     steps: [{ t: "Silben legen", s: "sylPuzzle", p: { lvl: 1 } }, { t: "Wörter abschreiben", s: "wordCopy", p: { lvl: 1 } }, { t: "Bild-Wörter schreiben", s: "free", p: { lvl: 1, mode: "bild" } }],
     sheet: { type: "words", words: ["Mama", "Oma", "Hase", "Sonne", "Auto"] } },
   /* ---------------- Klasse 2 ---------------- */
-  { id: "k2-haus", k: 2, icon: "🏠", title: "Alle Buchstaben sicher im Linienhaus", dauer: "1–2 Stunden",
+  { id: "k2-haus", kurz: "Alle Buchstaben", k: 2, icon: "🏠", title: "Alle Buchstaben sicher im Linienhaus", dauer: "1–2 Stunden",
     ziel: "Die Kinder wiederholen die Höhen aller Buchstaben und schreiben sie in der schmaleren Lineatur 2.",
     kc: [KC.schrift, KC.haltung],
     ablauf: [["Einstieg", "Schnell-Runde „Wo wohnt der Buchstabe?“ am Board."], ["Übung", "In den Einstellungen Lineatur 2 wählen; Buchstaben allein schreiben, Schleifen schwingen."], ["Sicherung", "Arbeitsblatt in Lineatur 2."]],
     tipps: "Lineatur 2 stellt man oben rechts auf der Startseite (Zahnrad) ein.",
     steps: [{ t: "Wo wohnt der Buchstabe?", s: "houseGame", p: { lvl: 2 } }, { t: "Schleifen", s: "swing", p: { id: "schleife" } }, { t: "Buchstaben b, d, p, q", s: "letter", p: { k: "d", step: 3 } }],
     sheet: { type: "letter", k: "d" } },
-  { id: "k2-silben", k: 2, icon: "👑", title: "Silbenbögen und Silbenkönige", dauer: "2–3 Stunden",
-    ziel: "Die Kinder gliedern auch lange Wörter in Silben und erkennen in jeder Silbe den Selbstlaut (Vokal) als „Silbenkönig“.",
+  { id: "k2-silben", kurz: "Bögen & Piloten", k: 2, icon: "✈️", title: "Silbenbögen und Piloten", dauer: "2–3 Stunden",
+    ziel: "Die Kinder gliedern auch lange Wörter in Silben und erkennen in jeder Silbe den Selbstlaut (Vokal) als „Piloten“ der Silbe.",
     kc: [KC.silben],
-    ablauf: [["Einstieg", "Lange Bildwörter schwingen (Ma-ri-en-kä-fer)."], ["Erarbeitung", "Jede Silbe hat einen König: a, e, i, o, u, ä, ö, ü oder au, ei, eu, ie."], ["Übung", "Silbenbögen ziehen, dann die Könige antippen."], ["Sicherung", "Arbeitsblatt: Bögen zeichnen und Selbstlaute farbig markieren."]],
-    tipps: "Doppellaute (au, ei, eu, ie) zählen als ein König.",
-    steps: [{ t: "Lange Wörter schwingen", s: "sylSwing", p: { lvl: 2 } }, { t: "Silbenkönige finden", s: "sylKing", p: { lvl: 2 } }, { t: "Silben zählen", s: "sylCount", p: { lvl: 2 } }],
+    ablauf: [["Einstieg", "Lange Bildwörter schwingen (Ma-ri-en-kä-fer)."], ["Erarbeitung", "In jeder Silbe sitzt ein Pilot (Selbstlaut): a, e, i, o, u, ä, ö, ü oder au, ei, eu, ie."], ["Übung", "Silbenbögen ziehen, dann die Piloten antippen."], ["Sicherung", "Arbeitsblatt: Bögen zeichnen und Selbstlaute farbig markieren."]],
+    tipps: "Doppellaute (au, ei, eu, ie) zählen als ein Pilot.",
+    steps: [{ t: "Lange Wörter schwingen", s: "sylSwing", p: { lvl: 2 } }, { t: "Piloten finden", s: "sylKing", p: { lvl: 2 } }, { t: "Silben zählen", s: "sylCount", p: { lvl: 2 } }],
     sheet: { type: "syl", lvl: 2 } },
-  { id: "k2-trennen", k: 2, icon: "✂️", title: "Wörter trennen", dauer: "2 Stunden",
+  { id: "k2-trennen", kurz: "Trennen", k: 2, icon: "✂️", title: "Wörter trennen", dauer: "2 Stunden",
     ziel: "Die Kinder trennen Wörter nach Sprechsilben und setzen den Trennstrich.",
     kc: [KC.silben],
     ablauf: [["Einstieg", "Wort schwingen, an jedem Bogenende „schnipp“ machen."], ["Übung", "Trennstriche im Wort setzen; Sonderfall: einzelne Selbstlaute am Wortanfang trennt man nicht ab (Igel, Oma)."], ["Sicherung", "Wörter mit Trennstrich abschreiben."]],
     tipps: "Sprechsilben und Trennung sind fast immer gleich – Ausnahme: einzelner Selbstlaut am Anfang oder Ende.",
     steps: [{ t: "Wörter trennen", s: "sylTrenn", p: { lvl: 1 } }, { t: "Silben legen", s: "sylPuzzle", p: { lvl: 2 } }],
     sheet: { type: "syl", lvl: 2 } },
-  { id: "k2-dk", k: 2, icon: "🔍", title: "Ausblick: doppelte Mitlaute", dauer: "1–2 Stunden",
+  { id: "k2-dk", kurz: "Son-ne", k: 2, icon: "🔍", title: "Ausblick: doppelte Mitlaute", dauer: "1–2 Stunden",
     ziel: "Die Kinder hören bei Wörtern wie Son-ne, Tas-se den doppelten Mitlaut an der Silbengrenze (Ausblick auf Klasse 3/4).",
     kc: [KC.sonder],
     ablauf: [["Einstieg", "Son-ne schwingen: Der Mitlaut steht am Ende der ersten und am Anfang der zweiten Silbe."], ["Übung", "Bögen ziehen und trennen bei Wörtern mit doppeltem Mitlaut und ck."], ["Sicherung", "Wörter sammeln."]],
     tipps: "ck wird nicht getrennt: Schne-cke, Glo-cke.",
     steps: [{ t: "Bögen bei Son-ne & Co.", s: "sylSwing", p: { lvl: 2, tag: "dk" } }, { t: "Trennen mit doppeltem Mitlaut", s: "sylTrenn", p: { lvl: 2, tag: "dk" } }],
     sheet: { type: "words", words: ["Sonne", "Tasse", "Affe", "Spinne", "Glocke"] } },
-  { id: "k2-abschreiben", k: 2, icon: "🧠", title: "Abschreib-Profi", dauer: "laufend",
+  { id: "k2-abschreiben", kurz: "Abschreib-Profi", k: 2, icon: "🧠", title: "Abschreib-Profi", dauer: "laufend",
     ziel: "Die Kinder schreiben Wörter in Schritten ab: lesen, merken, aus dem Kopf schreiben, vergleichen.",
     kc: [KC.abschreiben, KC.woerter],
     ablauf: [["Einstieg", "Die vier Schritte am Board zeigen: 1. Lesen und schwingen 2. Merken 3. Schreiben 4. Vergleichen."], ["Übung", "Merkwörter mit der App (Wort wird versteckt)."], ["Sicherung", "Abschreibtext auf dem Blatt; Fehlerwörter noch einmal richtig schreiben."]],
     tipps: "Die App blendet das Wort aus – die Kinder sollen nicht abmalen, sondern sich das Wort merken.",
     steps: [{ t: "Wörter abschreiben", s: "wordCopy", p: { lvl: 2 } }, { t: "Merkwörter (aus dem Kopf)", s: "wordMemo", p: { lvl: 2 } }],
     sheet: { type: "words", words: ["Bie-ne", "Zie-ge", "Ku-chen", "Ta-sche", "Blu-me"].map(w => w.replace(/-/g, "")) } },
-  { id: "k2-saetze", k: 2, icon: "💬", title: "Wörter und Sätze schreiben", dauer: "2–3 Stunden",
+  { id: "k2-saetze", kurz: "Sätze", k: 2, icon: "💬", title: "Wörter und Sätze schreiben", dauer: "2–3 Stunden",
     ziel: "Die Kinder schreiben Wörter und kurze Sätze flüssig und gut lesbar, mit großem Satzanfang und Punkt.",
     kc: [KC.woerter, KC.gross],
     ablauf: [["Einstieg", "Bild zeigen, Satz mündlich bilden."], ["Übung", "Bild-Diktat und Sätze in die Lineatur schreiben, anschließend vergleichen."], ["Sicherung", "Sätze auf dem Arbeitsblatt abschreiben."]],
@@ -1468,6 +1557,228 @@ const UNITS = [
     sheet: { type: "words", words: ["Der Hund bellt.", "Ich mag Eis."] } },
 ];
 const unitById = id => UNITS.find(u => u.id === id);
+
+/* =====================================================================
+   SCHATZKARTE – der Lernweg als Weg über eine Insel
+   Lino (der Stift) steht an der nächsten Lektion. Nach einer geschafften Lektion läuft er
+   weiter und zeichnet mit seiner Spitze den Weg nach. Am Ende wartet die Schatztruhe beim X.
+   Alles als eigene Vektorgrafik gezeichnet (keine Emojis).
+   ===================================================================== */
+const MAP_W = 600, MAP_H = 900;
+const ISLAND = "M118 790 C52 720 58 610 96 540 C128 480 70 420 92 350 C112 280 96 210 150 160 C210 104 300 92 380 104 C470 118 528 170 534 250 C540 320 500 360 520 430 C540 500 552 580 520 650 C488 720 420 790 330 812 C250 832 170 838 118 790 Z";
+const MAP_WP = [[150, 772], [290, 778], [420, 715], [372, 648], [240, 632], [158, 566], [204, 480], [338, 466], [452, 404], [432, 322], [322, 300], [232, 252], [258, 178], [350, 150]];
+
+/* glatte Kurve (Catmull-Rom) durch die Wegpunkte */
+function smoothPath(pts) {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+const MAP_PATH = smoothPath(MAP_WP);
+
+/* ---------- Zeichen-Bausteine ---------- */
+function palm(x, y, s = 1, flip = 1) {
+  const g = sv("g", { transform: `translate(${x} ${y}) scale(${s * flip} ${s})`, class: "palm" });
+  g.appendChild(sv("ellipse", { cx: 8, cy: 4, rx: 26, ry: 7, fill: "#000", opacity: .12 }));
+  g.appendChild(sv("path", { d: "M0 0 C4 -24 2 -48 16 -76", fill: "none", stroke: "#8a5a32", "stroke-width": 9, "stroke-linecap": "round" }));
+  [-14, -30, -46, -62].forEach((yy, i) => g.appendChild(sv("path", { d: `M${-4 + i * 2.6} ${yy} l8 -3`, stroke: "#6b4424", "stroke-width": 2.2, "stroke-linecap": "round" })));
+  const crownPos = sv("g", { transform: "translate(16 -78)" }), crown = sv("g", { class: "palm-crown" }); crownPos.appendChild(crown);
+  [[-160, 1], [-120, .9], [-60, .95], [-20, 1], [30, .8], [150, .75]].forEach(([a, l]) => {
+    crown.appendChild(sv("path", { d: `M0 0 Q${22 * l} ${-20 * l} ${50 * l} ${-2 * l} Q${26 * l} ${-6 * l} 0 0 Z`, fill: "#3c9a4a", transform: `rotate(${a})` }));
+    crown.appendChild(sv("path", { d: `M2 -1 Q${22 * l} ${-14 * l} ${44 * l} ${-3 * l}`, fill: "none", stroke: "#6cc46e", "stroke-width": 1.6, transform: `rotate(${a})` }));
+  });
+  crown.append(sv("circle", { cx: -4, cy: 5, r: 5, fill: "#6b4423" }), sv("circle", { cx: 5, cy: 6, r: 5, fill: "#5a381d" }));
+  g.appendChild(crownPos);
+  return g;
+}
+function bush(x, y, s = 1) {
+  return sv("g", { transform: `translate(${x} ${y}) scale(${s})` },
+    sv("ellipse", { cx: 0, cy: 10, rx: 30, ry: 7, fill: "#000", opacity: .1 }),
+    sv("circle", { cx: -14, cy: 0, r: 14, fill: "#4f9d3f" }), sv("circle", { cx: 12, cy: -2, r: 16, fill: "#58ab45" }), sv("circle", { cx: 0, cy: -12, r: 15, fill: "#64b850" }),
+    sv("circle", { cx: -4, cy: -17, r: 5, fill: "#8fd27a", opacity: .7 }), sv("circle", { cx: 16, cy: -6, r: 4, fill: "#8fd27a", opacity: .6 }));
+}
+function rock(x, y, s = 1) {
+  return sv("g", { transform: `translate(${x} ${y}) scale(${s})` },
+    sv("path", { d: "M-20 6 Q-22 -8 -8 -14 Q6 -20 18 -8 Q26 2 18 8 Z", fill: "#9aa3ad" }),
+    sv("path", { d: "M-8 -14 Q6 -20 18 -8 Q6 -10 -4 -6 Z", fill: "#c3cad1" }));
+}
+function flowers(list) { return sv("g", null, list.map(([x, y, c]) => sv("g", { transform: `translate(${x} ${y})` }, [0, 72, 144, 216, 288].map(a => sv("circle", { cx: 3.5 * Math.cos(a * Math.PI / 180), cy: 3.5 * Math.sin(a * Math.PI / 180), r: 2.6, fill: c })), sv("circle", { r: 2, fill: "#ffd34d" })))); }
+function tufts(list) { return sv("g", { stroke: "#5f9e3c", "stroke-width": 2.4, "stroke-linecap": "round", fill: "none", opacity: .8 }, list.map(([x, y]) => sv("path", { d: `M${x - 5} ${y} l3 -8 M${x} ${y} l0 -10 M${x + 5} ${y} l-3 -8` }))); }
+function boat(x, y) {
+  return sv("g", { transform: `translate(${x} ${y})` }, sv("g", { class: "boat" },
+    sv("path", { d: "M-36 0 L36 0 L26 16 L-26 16 Z", fill: "#8b5a2b" }), sv("path", { d: "M-36 0 L36 0 L34 4 L-34 4 Z", fill: "#a8703a" }),
+    sv("line", { x1: 0, y1: 0, x2: 0, y2: -58, stroke: "#6b4424", "stroke-width": 4 }),
+    sv("path", { d: "M3 -56 L3 -6 L34 -10 Z", fill: "#fffaf0" }), sv("path", { d: "M3 -36 L3 -26 L25 -27 L19 -36 Z", fill: "#2f6fde" }),
+    sv("path", { d: "M0 -58 L-16 -52 L0 -47 Z", fill: "#f29a00" })));
+}
+function compass(x, y) {
+  const g = sv("g", { transform: `translate(${x} ${y})`, class: "compass" },
+    sv("circle", { r: 36, fill: "#f6ead0", stroke: "#8b5a2b", "stroke-width": 3 }), sv("circle", { r: 29, fill: "none", stroke: "#8b5a2b", "stroke-width": 1, "stroke-dasharray": "2 4" }));
+  [0, 90, 180, 270].forEach(a => g.appendChild(sv("path", { d: "M0 -30 L6 -6 L0 0 L-6 -6 Z", fill: a === 0 ? "#b23a1f" : "#5b3a1a", transform: `rotate(${a})` })));
+  [45, 135, 225, 315].forEach(a => g.appendChild(sv("path", { d: "M0 -19 L4 -4 L0 0 L-4 -4 Z", fill: "#a07a4a", transform: `rotate(${a})` })));
+  g.appendChild(sv("text", { y: -40, "text-anchor": "middle", class: "map-n" }, "N"));
+  return g;
+}
+function mountain(x, y) {
+  return sv("g", { transform: `translate(${x} ${y})` },
+    sv("ellipse", { cx: 0, cy: 6, rx: 92, ry: 14, fill: "#000", opacity: .1 }),
+    sv("path", { d: "M-90 0 L-30 -112 L-8 -76 L20 -124 L88 0 Z", fill: "#8b9a7c" }),
+    sv("path", { d: "M-30 -112 L-8 -76 L-20 0 L-90 0 Z", fill: "#a7b597" }),
+    sv("path", { d: "M20 -124 L88 0 L30 0 L4 -70 Z", fill: "#6f7f63" }),
+    sv("path", { d: "M-30 -112 L-42 -88 L-33 -92 L-26 -84 L-18 -95 Z", fill: "#fbfdff" }),
+    sv("path", { d: "M20 -124 L5 -96 L15 -100 L22 -90 L32 -101 Z", fill: "#fbfdff" }));
+}
+function lake(x, y) {
+  return sv("g", { transform: `translate(${x} ${y})` },
+    sv("ellipse", { rx: 68, ry: 40, fill: "#e9cf8e" }), sv("ellipse", { rx: 60, ry: 33, fill: "#62bfdc" }),
+    sv("ellipse", { cx: -10, cy: -6, rx: 40, ry: 18, fill: "#8fd6ea" }), sv("path", { d: "M-30 -2 q8 -5 16 0 M4 8 q8 -5 16 0", stroke: "#e8fbff", "stroke-width": 2.4, fill: "none", "stroke-linecap": "round" }));
+}
+function chest(open) {
+  const g = sv("g", { class: "chest" + (open ? " open" : "") });
+  g.appendChild(sv("ellipse", { cx: 0, cy: 22, rx: 40, ry: 8, fill: "#000", opacity: .15 }));
+  if (open) {
+    g.appendChild(sv("path", { d: "M-32 -6 L-30 -44 Q0 -62 30 -44 L32 -6 Z", fill: "#7c4520" }));
+    g.appendChild(sv("ellipse", { cx: 0, cy: -6, rx: 30, ry: 10, fill: "#ffd84d" }));
+    [[-14, -12], [0, -16], [13, -11], [-6, -20], [8, -21]].forEach(([cx, cy]) => g.appendChild(sv("circle", { cx, cy, r: 6, fill: "#f2b705", stroke: "#c98a00", "stroke-width": 1.5 })));
+    g.appendChild(sv("g", { class: "glints" }, [[-24, -40], [22, -46], [0, -58]].map(([cx, cy]) => sv("path", { d: `M${cx} ${cy - 7} L${cx + 2} ${cy - 2} L${cx + 7} ${cy} L${cx + 2} ${cy + 2} L${cx} ${cy + 7} L${cx - 2} ${cy + 2} L${cx - 7} ${cy} L${cx - 2} ${cy - 2} Z`, fill: "#fff6c2" }))));
+  }
+  g.appendChild(sv("rect", { x: -32, y: -6, width: 64, height: 30, rx: 4, fill: "#9b5a2a" }));
+  g.appendChild(sv("path", { d: "M-32 6 H32 M-32 15 H32", stroke: "#7c4520", "stroke-width": 1.5 }));
+  if (!open) g.appendChild(sv("path", { d: "M-32 -6 L-32 -14 Q0 -36 32 -14 L32 -6 Z", fill: "#a86532" }));
+  g.appendChild(sv("rect", { x: -26, y: open ? -6 : -24, width: 7, height: open ? 30 : 48, fill: "#f2c14e" }));
+  g.appendChild(sv("rect", { x: 19, y: open ? -6 : -24, width: 7, height: open ? 30 : 48, fill: "#f2c14e" }));
+  g.appendChild(sv("rect", { x: -7, y: -9, width: 14, height: 14, rx: 2, fill: "#f2c14e", stroke: "#c98a00", "stroke-width": 1.5 }));
+  g.appendChild(sv("circle", { cx: 0, cy: -3, r: 2.2, fill: "#5b3a1a" }));
+  return g;
+}
+const CHECK = "M-9 1 L-3 7 L10 -7";
+
+/* ---------- Karte ---------- */
+function treasureMap({ k, units, nextIdx, onPick }) {
+  const N = units.length;
+  const svg = sv("svg", { viewBox: `0 0 ${MAP_W} ${MAP_H}`, class: "tmap", role: "img", "aria-label": "Schatzkarte mit den Lektionen" });
+  const defs = sv("defs", null,
+    sv("linearGradient", { id: "mSea", x1: 0, y1: 0, x2: 0, y2: 1 }, sv("stop", { offset: 0, "stop-color": "#9be0ee" }), sv("stop", { offset: 1, "stop-color": "#4fb0cc" })),
+    sv("linearGradient", { id: "mSand", x1: 0, y1: 0, x2: 0, y2: 1 }, sv("stop", { offset: 0, "stop-color": "#f8e6b6" }), sv("stop", { offset: 1, "stop-color": "#ecc985" })),
+    sv("radialGradient", { id: "mGrass", cx: .45, cy: .45, r: .65 }, sv("stop", { offset: 0, "stop-color": "#b2df7c" }), sv("stop", { offset: 1, "stop-color": "#7bbd4f" })),
+    sv("radialGradient", { id: "mVig", cx: .5, cy: .5, r: .72 }, sv("stop", { offset: .62, "stop-color": "#7a4a14", "stop-opacity": 0 }), sv("stop", { offset: 1, "stop-color": "#7a4a14", "stop-opacity": .38 })),
+    sv("filter", { id: "mShadow", x: "-30%", y: "-30%", width: "160%", height: "160%" }, sv("feDropShadow", { dx: 0, dy: 3, stdDeviation: 3, "flood-color": "#3b2a12", "flood-opacity": .3 })));
+  const mask = sv("mask", { id: "mTrail", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: MAP_W, height: MAP_H });
+  const revealPath = sv("path", { d: MAP_PATH, fill: "none", stroke: "#fff", "stroke-width": 24, "stroke-linecap": "round" });
+  mask.appendChild(revealPath); defs.appendChild(mask);
+  svg.appendChild(defs);
+  // Pergament und Meer
+  svg.appendChild(sv("rect", { x: 0, y: 0, width: MAP_W, height: MAP_H, rx: 26, fill: "#e8d2a2" }));
+  svg.appendChild(sv("rect", { x: 14, y: 14, width: MAP_W - 28, height: MAP_H - 28, rx: 20, fill: "url(#mSea)" }));
+  const waves = sv("g", { class: "waves", stroke: "#e9fbff", "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: .55 });
+  [[60, 80], [470, 60], [520, 300], [40, 270], [550, 520], [30, 860], [420, 870], [250, 50], [560, 760], [70, 620]].forEach(([x, y]) => waves.appendChild(sv("path", { d: `M${x} ${y} q9 -7 18 0 q9 7 18 0` })));
+  svg.appendChild(waves);
+  // Insel: Flachwasser, Sand, Wiese
+  svg.appendChild(sv("path", { d: ISLAND, fill: "none", stroke: "#c6f1f7", "stroke-width": 50, opacity: .65, "stroke-linejoin": "round" }));
+  svg.appendChild(sv("path", { d: ISLAND, fill: "none", stroke: "#ffffff", "stroke-width": 16, opacity: .5, "stroke-linejoin": "round", class: "foam" }));
+  svg.appendChild(sv("path", { d: ISLAND, fill: "url(#mSand)" }));
+  svg.appendChild(sv("path", { d: ISLAND, fill: "url(#mGrass)", transform: "translate(40 56) scale(0.866)" }));
+  svg.appendChild(tufts([[260, 560], [300, 380], [420, 470], [190, 690], [370, 240], [470, 560], [290, 690], [150, 420]]));
+  svg.appendChild(mountain(178, 418));
+  svg.appendChild(lake(448, 548));
+  [[300, 540, .8], [380, 380, .7], [200, 700, .75], [480, 470, .6], [300, 220, .65]].forEach(([x, y, s]) => svg.appendChild(bush(x, y, s)));
+  [[300, 760, 1], [520, 700, .8], [100, 600, .7]].forEach(([x, y, s]) => svg.appendChild(rock(x, y, s)));
+  svg.appendChild(flowers([[250, 520, "#ff8fab"], [262, 528, "#ffffff"], [405, 300, "#ffd34d"], [180, 640, "#ff8fab"], [470, 640, "#b39ddb"], [330, 400, "#ffffff"]]));
+  [[96, 712, .9, 1], [505, 612, .8, -1], [476, 256, .85, -1], [118, 512, .75, 1], [232, 150, .7, 1]].forEach(([x, y, s, f]) => svg.appendChild(palm(x, y, s, f)));
+  svg.appendChild(boat(70, 838));
+  svg.appendChild(compass(530, 826));
+  svg.appendChild(sv("rect", { x: 14, y: 14, width: MAP_W - 28, height: MAP_H - 28, rx: 20, fill: "url(#mVig)", "pointer-events": "none" }));
+  svg.appendChild(sv("rect", { x: 7, y: 7, width: MAP_W - 14, height: MAP_H - 14, rx: 23, fill: "none", stroke: "#a8763f", "stroke-width": 5 }));
+  svg.appendChild(sv("rect", { x: 17, y: 17, width: MAP_W - 34, height: MAP_H - 34, rx: 18, fill: "none", stroke: "#a8763f", "stroke-width": 1.4, opacity: .7 }));
+  // Weg: zukünftiger Teil gepunktet, gegangener Teil kräftig gestrichelt (wird über die Maske freigelegt)
+  const pathEl = sv("path", { d: MAP_PATH, fill: "none", stroke: "#8b5a2b", "stroke-width": 4, "stroke-dasharray": "1 13", "stroke-linecap": "round", opacity: .55 });
+  svg.appendChild(pathEl);
+  const trail = sv("path", { d: MAP_PATH, fill: "none", stroke: "#a0461f", "stroke-width": 7, "stroke-dasharray": "16 11", "stroke-linecap": "round", mask: "url(#mTrail)" });
+  svg.appendChild(trail);
+  // X und Truhe
+  const end = MAP_WP[MAP_WP.length - 1];
+  svg.appendChild(sv("g", { transform: `translate(${end[0]} ${end[1]})` },
+    sv("path", { d: "M-18 -14 L18 14 M18 -14 L-18 14", stroke: "#b23a1f", "stroke-width": 9, "stroke-linecap": "round" })));
+  const chestG = sv("g", { transform: `translate(${end[0] + 46} ${end[1] - 18})`, filter: "url(#mShadow)" }, chest(nextIdx >= N));
+  svg.appendChild(chestG);
+  // Stationen
+  const stationsG = sv("g"); svg.appendChild(stationsG);
+  const linoG = sv("g", { class: "map-lino", filter: "url(#mShadow)" }); svg.appendChild(linoG);
+  const inner = sv("g", { class: "map-lino-in" }, linoShapes(nextIdx >= N ? "wow" : "happy")); linoG.appendChild(inner);
+
+  const wrap = h("div", { class: "tmap-wrap" }, svg);
+  // Positionen erst messbar, wenn das SVG im Dokument ist
+  wrap._mount = () => {
+    const L = pathEl.getTotalLength();
+    const at = i => i < 0 ? 0 : i >= N ? L : L * (i + 1) / (N + 1);   // -1 = Start am Boot, N = Schatz
+    const P = len => { const p = pathEl.getPointAtLength(clamp(len, 0, L)); return [p.x, p.y]; };
+    const taken = units.map((u, i) => { const [x, y] = P(at(i)); return [x - 34, y - 34, x + 34, y + 34]; });
+    const end2 = MAP_WP[MAP_WP.length - 1]; taken.push([end2[0] - 24, end2[1] - 60, end2[0] + 90, end2[1] + 24]);
+    units.forEach((u, i) => {
+      const [x, y] = P(at(i)), d = unitDone(u), all = u.steps.length, done = d === all, isNext = i === nextIdx;
+      const right = x < 300;
+      const g = sv("g", { class: "mstation" + (done ? " done" : "") + (isNext ? " next" : ""), transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, tabindex: 0, role: "button", "aria-label": "Lektion " + (i + 1) + ": " + u.title });
+      if (isNext) g.appendChild(sv("circle", { r: 33, class: "ring" }));
+      g.appendChild(sv("circle", { r: 25, class: "stone" }));
+      if (done) g.appendChild(sv("path", { d: CHECK, class: "chk" }));
+      else g.appendChild(sv("text", { y: 9, class: "snum-map" }, String(i + 1)));
+      if (d && !done) g.appendChild(sv("circle", { r: 25, class: "part", "stroke-dasharray": `${(d / all * 157).toFixed(1)} 200`, transform: "rotate(-90)" }));
+      const label = u.kurz || u.title;
+      const txt = sv("text", { x: 0, y: 0, class: "mlabel-t" }, label); stationsG.appendChild(txt);
+      let tw = (txt.getComputedTextLength ? txt.getComputedTextLength() : label.length * 10) + 24; txt.remove();
+      if (!tw || tw < 30) tw = label.length * 10.5 + 24;
+      // Seite fürs Schild wählen: rechts, links, unten, oben – die erste, die nichts überdeckt
+      const opts = [[34, -18], [-34 - tw, -18], [-tw / 2, 32], [-tw / 2, -70]];
+      // den Platz mit dem größten Abstand zu Stationen, Schildern und Rand nehmen
+      const gap = (r, t) => Math.max(t[0] - r[2], r[0] - t[2], t[1] - r[3], r[1] - t[3]);
+      let lx = opts[0][0], ly = opts[0][1], best = -Infinity;
+      opts.forEach(([ox, oy], oi) => {
+        const r = [x + ox, y + oy, x + ox + tw, y + oy + 36];
+        const edge = Math.min(r[0] - 26, MAP_W - 26 - r[2], r[1] - 26, MAP_H - 26 - r[3]);
+        const clear = Math.min(edge, ...taken.map(t => gap(r, t)));
+        const score = Math.min(clear, 40) - oi * 2 + (right === (ox > 0) ? 3 : 0);   // bei genug Platz: rechts/links bevorzugt
+        if (score > best) { best = score; lx = ox; ly = oy; }
+      });
+      taken.push([x + lx, y + ly, x + lx + tw, y + ly + 36]);
+      g.appendChild(sv("rect", { x: lx, y: ly, width: tw, height: 36, rx: 10, class: "mlabel" }));
+      g.appendChild(sv("text", { x: lx + tw / 2, y: ly + 25, class: "mlabel-t" }, label));
+      g.addEventListener("click", () => onPick(u));
+      g.addEventListener("keydown", e => { if (e.key === "Enter") onPick(u); });
+      stationsG.appendChild(g);
+    });
+    const SCALE = .54;
+    const placeLino = (len, tilt) => { const [x, y] = P(len); linoG.setAttribute("transform", `translate(${(x - 50 * SCALE).toFixed(1)} ${(y - 134 * SCALE).toFixed(1)}) rotate(${tilt.toFixed(1)} ${50 * SCALE} ${134 * SCALE}) scale(${SCALE})`); };
+    const reveal = len => revealPath.setAttribute("stroke-dasharray", `${len.toFixed(1)} ${L + 50}`);
+    const key = "mapPos" + k;
+    const from = Store.get(key, -1), to = Math.min(nextIdx, N);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (from === to || to < from || reduce) { reveal(at(to)); placeLino(at(to), 10); Store.set(key, to); return; }
+    // Lino läuft vom letzten Punkt zur nächsten Lektion und zeichnet den Weg nach
+    const a = at(from), b = at(to), dur = clamp((b - a) / 150 * 1000, 1100, 4200);
+    reveal(a); placeLino(a, 10); linoG.classList.add("walking");
+    let t0 = null; const my = (wrap._anim = (wrap._anim || 0) + 1);
+    const step = now => {
+      if (!wrap.isConnected || my !== wrap._anim) return;
+      if (t0 === null) t0 = now + 450;                         // kurz stehen, dann los
+      const t = clamp((now - t0) / dur, 0, 1), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const len = a + (b - a) * e, [x1] = P(len), [x2] = P(len + 3);
+      const tilt = (x2 >= x1 ? 14 : -14) + Math.sin(now / 90) * 4 * (t > 0 && t < 1 ? 1 : 0);
+      reveal(len); placeLino(len, tilt);
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        linoG.classList.remove("walking"); placeLino(b, 10); Store.set(key, to); Sfx.star();
+        const st = stationsG.children[to]; if (st) st.classList.add("arrive");
+        if (to >= N) { chestG.replaceChildren(chest(true)); chestG.classList.add("pop"); }
+      }
+    };
+    requestAnimationFrame(step);
+  };
+  return wrap;
+}
 
 /* =====================================================================
    GEMEINSAME HELFER FÜR ÜBUNGEN + BUCHSTABEN
@@ -1520,6 +1831,8 @@ function rounds(view, { title, items, render, key, p, intro }) {
     let answered = false;
     render(items[i], body, stars => {
       if (answered) return; answered = true; res.push(stars);
+      // Fertig/Löschen/Tipp usw. ausblenden – es gibt nur noch „Weiter“
+      body.querySelectorAll(".tools, .cmp-row").forEach(t => t.remove());
       // Ergebnis stehen lassen – weiter erst per Knopf
       const last = i === items.length - 1;
       const bar = h("div", { class: "nextbar" }, starsRow(stars),
@@ -1532,10 +1845,11 @@ function rounds(view, { title, items, render, key, p, intro }) {
 }
 /* Werkzeugleiste unter einer Schreibfläche */
 function padTools(pad, extra = []) {
-  return h("div", { class: "tools" },
+  const undo = extra.filter(b => /Zurück/.test(b.textContent)), rest = extra.filter(b => !/Zurück/.test(b.textContent));
+  return h("div", { class: "tools" }, undo,
     h("button", { class: "btn ghost small", onclick: () => { speak(SAY.demo); pad.demoAuto(); } }, "👀 Zeig’s mir"),
     h("button", { class: "btn ghost small", onclick: () => pad.clear() }, "🧽 Löschen"),
-    extra);
+    rest);
 }
 /* Rückmeldungen der Schreibfläche (nur gelegentlich sprechen) */
 function padHooks(extra = {}) {
@@ -1615,7 +1929,7 @@ Screens.letter = (p, view) => {
   const markDone = (stars) => {
     done.add(cur); drawSteps();
     fb.className = "feedback good"; fb.textContent = praise();
-    tools.querySelector(".tools").appendChild(nextBtn());
+    const nb = nextBtn(); nb.classList.add("big"); tools.innerHTML = ""; tools.appendChild(h("div", { class: "tools" }, nb));
     const r = stage.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2);
     speak(SAY.letterDone);
   };
@@ -1651,7 +1965,7 @@ Screens.letter = (p, view) => {
         if (r.res.some(x => x.stars === 0)) { fb.className = "feedback bad"; fb.textContent = MSG.empty; speak(MSG.empty); return; }
         fb.className = "feedback " + (r.stars >= 2 ? "good" : "bad"); fb.textContent = MSG[worst.msg];
         speak(MSG[worst.msg]);
-        if (r.stars >= 2 && !tools.querySelector(".btn.green.nx")) { done.add(cur); drawSteps(); const nb = nextBtn(); nb.classList.add("nx"); tools.querySelector(".tools").appendChild(nb); }
+        if (r.stars >= 2 && !tools.querySelector(".btn.green.nx")) { done.add(cur); drawSteps(); pad.locked = true; const nb = nextBtn(); nb.classList.add("nx", "big"); tools.innerHTML = ""; tools.appendChild(h("div", { class: "tools" }, nb)); }
       } }, "✓ Fertig");
       stage.appendChild(pad.el);
       tools.appendChild(padTools(pad, [h("button", { class: "btn ghost small", onclick: () => pad.undo() }, "↩️ Zurück"), check]));
@@ -1674,7 +1988,7 @@ Screens.letter = (p, view) => {
 };
 
 /* =====================================================================
-   SILBEN: schwingen (Bögen ziehen), zählen, legen, trennen, Silbenkönige
+   SILBEN: schwingen (Bögen ziehen), zählen, legen, trennen, Silben-Piloten
    ===================================================================== */
 function sylWords(lvl, { min = 1, max = 6, tag = null, n = 8, trenn = false } = {}) {
   let list = WORDS.filter(w => w[2] <= lvl && wSyl(w).length >= min && wSyl(w).length <= max && (!tag || w[4] === tag));
@@ -1684,7 +1998,7 @@ function sylWords(lvl, { min = 1, max = 6, tag = null, n = 8, trenn = false } = 
 }
 const VOW = "aeiouäöüAEIOUÄÖÜ";
 const DIPH = ["au", "äu", "eu", "ei", "ai", "ie", "aa", "ee", "oo"];
-/* Silbenkönig: erste Vokalgruppe jeder Silbe → Liste von Buchstaben-Indizes im ganzen Wort */
+/* Silben-Pilot: erste Vokalgruppe jeder Silbe → Liste von Buchstaben-Indizes im ganzen Wort */
 function kingsOf(w) {
   const out = []; let off = 0;
   wSyl(w).forEach(sy => {
@@ -1712,6 +2026,21 @@ function wordSvg(w, opts = {}) {
   svg.appendChild(g);
   return { svg, lay, spans, g, W: lay.width + 80, H };
 }
+function splitArcs(pts, hub = 28) {
+  // Wendepunkte der Höhe suchen (y nach unten = Bogen); Hochpunkte (kleines y) im Inneren trennen die Bögen
+  const ext = [0]; let dir = 0, cand = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const y = pts[i][1], yc = pts[cand][1];
+    if (dir >= 0) { if (y > yc) cand = i; else if (yc - y >= hub) { if (dir !== 0 || cand !== 0) ext.push(cand); dir = -1; cand = i; } }
+    if (dir < 0) { if (y < pts[cand][1]) cand = i; else if (y - pts[cand][1] >= hub) { ext.push(cand); dir = 1; cand = i; } }
+    if (dir === 0 && pts[cand][1] - pts[0][1] >= hub) dir = 1;
+  }
+  // Trennstellen = Hochpunkte (Minima in y), die zwischen zwei Tiefpunkten liegen
+  const cuts = ext.filter((k, j) => j > 0 && pts[k][1] < pts[ext[j - 1]][1]);
+  if (!cuts.length) return [pts];
+  const out = []; let a = 0; cuts.forEach(k => { out.push(pts.slice(a, k + 1)); a = k; }); out.push(pts.slice(a));
+  return out;
+}
 const arcPath = (x0, x1) => `M${x0 + 6} 330 Q${(x0 + x1) / 2} ${440} ${x1 - 6} 330`;
 function sizeSvg(svg, W, H, maxH) {
   const maxW = Math.min(window.innerWidth - 40, 1000);
@@ -1726,11 +2055,11 @@ const colorSyl = (wv, k, si) => { for (let j = wv.spans[si].a; j <= wv.spans[si]
 Screens.sylSwing = (p, view) => {
   const lvl = p.lvl || 1;
   const items = sylWords(lvl, { min: lvl === 1 ? 1 : 2, max: lvl === 1 ? 3 : 6, tag: p.tag, n: 7 });
-  rounds(view, { title: "Silbenbögen", items, key: "S:swing" + lvl, p, render: (w, body, next) => {
+  rounds(view, { title: "Silbenbögen", items, key: "S:swing" + lvl, p, render: (w, body, next, ri) => {
     let errors = 0; const got = new Set();
     const wv = wordSvg(w, { arcs: true }); window.__wv = { w, wv };
     const svg = wv.svg; svg.style.touchAction = "none";
-    const stage = h("div", { class: "stage center" }, picHead(w, wPlain(w) + ". " + wSpoken(w)), h("div", { class: "word-wrap" }, svg));
+    const stage = h("div", { class: "stage center" }, picHead(w, [wPlain(w), wSpoken(w)]), h("div", { class: "word-wrap" }, svg));
     let tipped = false;
     const tip = h("button", { class: "btn ghost", onclick: () => {
       tipped = true; speak(SAY.sylTip, wSpoken(w));
@@ -1742,26 +2071,34 @@ Screens.sylSwing = (p, view) => {
     let cur = null;
     svg.addEventListener("pointerdown", e => { e.preventDefault(); svg.setPointerCapture(e.pointerId); const q = toSvg(svg, e); cur = { pts: [[q.x, q.y]], el: sv("path", { class: "tryarc", d: "" }) }; svg.appendChild(cur.el); });
     svg.addEventListener("pointermove", e => { if (!cur) return; const q = toSvg(svg, e); cur.pts.push([q.x, q.y]); cur.el.setAttribute("d", ptsPath(cur.pts)); });
-    const up = () => {
-      if (!cur) return; const st = cur; cur = null;
-      const xs = st.pts.map(q => q[0]); const x0 = Math.min(...xs), x1 = Math.max(...xs);
-      if (x1 - x0 < 15) { st.el.remove(); return; }
+    /* einen Bogen (x0..x1) einer Silbe zuordnen; gibt den Index oder -1 */
+    const match = (x0, x1) => {
       let best = -1, be = Infinity;
       wv.spans.forEach((s, i) => { if (got.has(i)) return; const tol = Math.max(45, (s.x1 - s.x0) * 0.35); const e0 = Math.abs(x0 - s.x0), e1 = Math.abs(x1 - s.x1); if (e0 <= tol && e1 <= tol && e0 + e1 < be) { be = e0 + e1; best = i; } });
-      if (best < 0) {
-        errors++; st.el.classList.add("bad"); Sfx.no(); setTimeout(() => st.el.remove(), 900);
-        speak(x0 > wv.spans[0].x1 && !got.size ? SAY.sylSwingStart : SAY.sylSwingWrong);
+      return best;
+    };
+    const up = () => {
+      if (!cur) return; const st = cur; cur = null;
+      const xs = st.pts.map(q => q[0]);
+      if (Math.max(...xs) - Math.min(...xs) < 15) { st.el.remove(); return; }
+      // mehrere Bögen in einem Zug (∪∪∪): an den Spitzen zwischen den Bögen teilen
+      const parts = splitArcs(st.pts).map(seg => { const sx = seg.map(q => q[0]); return [Math.min(...sx), Math.max(...sx)]; }).filter(([a, b]) => b - a >= 15);
+      const hits = [];
+      for (const [x0, x1] of parts) { const m = match(x0, x1); if (m >= 0) { got.add(m); hits.push(m); } }
+      st.el.remove();
+      if (!hits.length) {
+        errors++; const bad = sv("path", { class: "tryarc bad", d: ptsPath(st.pts) }); svg.appendChild(bad); Sfx.no(); setTimeout(() => bad.remove(), 900);
+        speak(parts[0] && parts[0][0] > wv.spans[0].x1 && !got.size ? SAY.sylSwingStart : SAY.sylSwingWrong);
         return;
       }
-      st.el.remove(); got.add(best);
-      const s = wv.spans[best];
-      svg.appendChild(sv("path", { class: "arc c" + (best % 2), d: arcPath(s.x0, s.x1) }));
-      colorSyl(wv, 0, best); Sfx.ok();
+      if (hits.length < parts.length) errors++;
+      hits.forEach(i => { const s = wv.spans[i]; svg.appendChild(sv("path", { class: "arc c" + (i % 2), d: arcPath(s.x0, s.x1) })); colorSyl(wv, 0, i); });
+      Sfx.ok();
       if (got.size === wv.spans.length) { tip.disabled = true; svg.querySelectorAll(".tiparc").forEach(x => x.remove()); speak(wSpoken(w), praise()); next(Math.min(tipped ? 2 : 3, errors === 0 ? 3 : errors <= 2 ? 2 : 1)); }
-      else speakOne(s.text);
+      else if (hits.length === 1) speakOne(wv.spans[hits[0]].text);
     };
     svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
-    autoSay(wPlain(w));
+    autoSay(...(ri === 0 ? [SAY.sylSwing] : []), wPlain(w));
   } });
 };
 
@@ -1769,7 +2106,7 @@ Screens.sylSwing = (p, view) => {
 Screens.sylCount = (p, view) => {
   const lvl = p.lvl || 1, maxN = lvl === 1 ? 4 : 5;
   const items = sylWords(lvl, { min: 1, max: maxN, n: 8 });
-  rounds(view, { title: "Silben zählen", items, key: "S:count" + lvl, p, render: (w, body, next) => {
+  rounds(view, { title: "Silben zählen", items, key: "S:count" + lvl, p, render: (w, body, next, ri) => {
     let tries = 0; const n = wSyl(w).length;
     const claps = h("div", { class: "claps" });
     const clapBtn = h("button", { class: "clap", "aria-label": "Klatschen", onclick: () => { Sfx.clap(); if (claps.children.length < 6) claps.appendChild(sv("svg", { viewBox: "0 0 60 30" }, sv("path", { d: "M6 4 Q30 40 54 4", fill: "none", stroke: "#2f6fde", "stroke-width": 6, "stroke-linecap": "round" }))); } }, "👏");
@@ -1788,7 +2125,7 @@ Screens.sylCount = (p, view) => {
     }
     const stage = h("div", { class: "stage center" }, picHead(w), h("div", { class: "row center", style: { margin: "10px 0" } }, clapBtn), claps);
     body.append(linoSays(SAY.sylCount), stage, ch);
-    autoSay(wPlain(w));
+    autoSay(...(ri === 0 ? [SAY.sylCount] : []), wPlain(w));
   } });
 };
 
@@ -1796,7 +2133,7 @@ Screens.sylCount = (p, view) => {
 Screens.sylPuzzle = (p, view) => {
   const lvl = p.lvl || 1;
   const items = sylWords(lvl, { min: 2, max: lvl === 1 ? 3 : 5, n: 7 });
-  rounds(view, { title: "Silben legen", items, key: "S:puzzle" + lvl, p, render: (w, body, next) => {
+  rounds(view, { title: "Silben legen", items, key: "S:puzzle" + lvl, p, render: (w, body, next, ri) => {
     let errors = 0, pos = 0; const syl = wSyl(w);
     const slots = h("div", { class: "slots" }, syl.map(() => h("div", { class: "sl" })));
     let cards = syl.map((s, i) => ({ s, i }));
@@ -1822,7 +2159,7 @@ Screens.sylPuzzle = (p, view) => {
 Screens.sylTrenn = (p, view) => {
   const lvl = p.lvl || 1;
   const items = sylWords(2, { min: 2, max: 5, tag: p.tag, n: 7, trenn: true }).filter(w => !p.tag || w[4] === p.tag);
-  rounds(view, { title: "Wörter trennen", items, key: "S:trenn" + (p.tag || lvl), p, render: (w, body, next) => {
+  rounds(view, { title: "Wörter trennen", items, key: "S:trenn" + (p.tag || lvl), p, render: (w, body, next, ri) => {
     const wv = wordSvg(w); window.__wv = { w, wv }; const svg = wv.svg; const items2 = wv.lay.items;
     // richtige Trennstellen (nach Buchstabe i)
     const right = new Set(); let off = 0; wTrenn(w).slice(0, -1).forEach(s => { off += s.length; right.add(off - 1); });
@@ -1855,17 +2192,17 @@ Screens.sylTrenn = (p, view) => {
       errors = Math.max(errors, 1); speak(SAY.sylTip, wTrenn(w).join(" – "));
       svg.querySelectorAll(".gap").forEach((g, i) => { if (right.has(i) !== set.has(i)) g.dispatchEvent(new MouseEvent("click")); });
     } }, "💡 Lösung zeigen");
-    body.append(linoSays(SAY.sylTrenn), h("div", { class: "stage center" }, picHead(w, wPlain(w) + ". " + wSpoken(w)), svg, fb), h("div", { class: "tools" }, tip, check));
+    body.append(linoSays(SAY.sylTrenn), h("div", { class: "stage center" }, picHead(w, [wPlain(w), wSpoken(w)]), svg, fb), h("div", { class: "tools" }, tip, check));
     requestAnimationFrame(() => sizeSvg(svg, wv.W, wv.H, isPhone() ? 150 : 220));
-    autoSay(wPlain(w));
+    autoSay(...(ri === 0 ? [SAY.sylTrenn] : []), wPlain(w));
   } });
 };
 
-/* ---------- Silbenkönige ---------- */
+/* ---------- Silben-Piloten (Selbstlaut jeder Silbe) ---------- */
 Screens.sylKing = (p, view) => {
   const lvl = p.lvl || 2;
   const items = sylWords(lvl, { min: 2, max: 5, n: 7 }).filter(w => !/y/i.test(wPlain(w)));
-  rounds(view, { title: "Silbenkönige", items, key: "S:king", p, render: (w, body, next) => {
+  rounds(view, { title: "Silben-Piloten", items, key: "S:king", p, render: (w, body, next, ri) => {
     const wv = wordSvg(w, { arcs: true }); window.__wv = { w, wv }; const svg = wv.svg;
     wv.spans.forEach((s, i) => svg.appendChild(sv("path", { class: "arc c" + (i % 2), d: arcPath(s.x0, s.x1) })));
     const kings = kingsOf(w); const found = new Set(); let errors = 0;
@@ -1878,7 +2215,7 @@ Screens.sylKing = (p, view) => {
         found.add(ki); Sfx.ok();
         kings[ki].forEach(j => { const t = wv.lay.items[j]; t.el.setAttribute("class", "king"); svg.insertBefore(sv("circle", { cx: t.x + t.w / 2, cy: 150, r: 62, class: "kingmark" }), svg.firstChild); });
         // Krone über der Silbe
-        const s = wv.spans[ki]; svg.appendChild(sv("text", { x: (s.x0 + s.x1) / 2, y: -2, "text-anchor": "middle", "font-size": 60 }, "👑"));
+        const s = wv.spans[ki]; svg.appendChild(sv("text", { x: (s.x0 + s.x1) / 2, y: -2, "text-anchor": "middle", "font-size": 56 }, "✈️"));
         if (found.size === kings.length) { speak(wSpoken(w), praise()); next(errors === 0 ? 3 : errors <= 2 ? 2 : 1); }
       });
       svg.appendChild(hit);
@@ -1888,9 +2225,9 @@ Screens.sylKing = (p, view) => {
       errors = Math.max(errors, 1); speak(SAY.sylKingTip);
       kings.forEach((k, ki) => { if (found.has(ki)) return; k.forEach(j => { const el = wv.lay.items[j].el; el.classList.add("blink"); setTimeout(() => el.classList.remove("blink"), 2600); }); });
     } }, "💡 Tipp");
-    body.append(linoSays(SAY.sylKing), h("div", { class: "stage center" }, picHead(w, wPlain(w) + ". " + wSpoken(w)), svg), h("div", { class: "tools" }, tip));
+    body.append(linoSays(SAY.sylKing), h("div", { class: "stage center" }, picHead(w, [wPlain(w), wSpoken(w)]), svg), h("div", { class: "tools" }, tip));
     requestAnimationFrame(() => sizeSvg(svg, wv.W, wv.H + 40, isPhone() ? 200 : 290));
-    autoSay(SAY.sylKing);
+    autoSay(...(ri === 0 ? [SAY.sylKing] : []), wPlain(w));
   } });
 };
 
@@ -1920,7 +2257,7 @@ function wordRows(word, avail, mode, withModel) {
 Screens.wordTrace = (p, view) => {
   const items = p.words ? p.words : shuffle(wordsForClass(FIRST_WORDS)).slice(0, 5);
   let pad = null; cleanup = () => pad && pad.destroy();
-  rounds(view, { title: "Wörter nachspuren", items, key: p.words ? null : "W:trace", p, render: (word, body, next) => {
+  rounds(view, { title: "Wörter nachspuren", items, key: p.words ? null : "W:trace", p, render: (word, body, next, ri) => {
     if (pad) pad.destroy();
     const stage = h("div", { class: "stage center" });
     const pic = picFor(word);
@@ -1929,7 +2266,7 @@ Screens.wordTrace = (p, view) => {
     pad = new Pad(Object.assign({ rows: wordRows(word, Pad.units(stage, lineBand() * 1.3), "dotted"), maxBand: lineBand() * 1.4,
       onDone: () => { speak(word, praise()); next(offs <= 2 ? 3 : offs <= 6 ? 2 : 1); } }, padHooks({ onOff: () => { offs++; if (offs % 3 === 1) speak(SAY.offTrack); } })));
     stage.appendChild(pad.el); body.appendChild(padTools(pad));
-    autoSay(word);
+    autoSay(...(ri === 0 ? [SAY.wordsTrace] : []), word);
   } });
 };
 
@@ -1938,7 +2275,7 @@ Screens.wordCopy = (p, view) => {
   const lvl = p.lvl || 1;
   const items = p.words || copyWordsFor(lvl);
   let pad = null; cleanup = () => pad && pad.destroy();
-  rounds(view, { title: "Wörter abschreiben", items, key: "W:copy" + lvl, p, render: (word, body, next) => {
+  rounds(view, { title: "Wörter abschreiben", items, key: "W:copy" + lvl, p, render: (word, body, next, ri) => {
     if (pad) pad.destroy();
     const stage = h("div", { class: "stage center" }); const fb = h("div", { class: "feedback" });
     const pic = picFor(word);
@@ -1954,7 +2291,7 @@ Screens.wordCopy = (p, view) => {
       if (r.stars >= 2 || tries >= 3) { check.disabled = true; pad.locked = true; next(r.stars); }
     } }, "✓ Fertig");
     body.appendChild(padTools(pad, [h("button", { class: "btn ghost small", onclick: () => pad.undo() }, "↩️ Zurück"), check]));
-    autoSay(word);
+    autoSay(...(ri === 0 ? [SAY.copyWord] : []), word);
   } });
 };
 
@@ -1963,7 +2300,7 @@ Screens.wordMemo = (p, view) => {
   const lvl = p.lvl || 2;
   const items = shuffle(WORDS.filter(w => wSyl(w).length >= 2 && wPlain(w).length <= 9 && w[2] <= lvl)).slice(0, 5);
   let pad = null; cleanup = () => pad && pad.destroy();
-  rounds(view, { title: "Merkwörter", items, key: "W:memo", p, render: (w, body, next) => {
+  rounds(view, { title: "Merkwörter", items, key: "W:memo", p, render: (w, body, next, ri) => {
     if (pad) pad.destroy();
     const word = wPlain(w);
     const say = linoSays(SAY.memo1);
@@ -2013,7 +2350,7 @@ Screens.free = (p, view) => {
   const title = { bild: "Bild-Wörter schreiben", diktat: "Hör-Diktat", satz: "Sätze schreiben" }[mode];
   const instr = { bild: SAY.free, diktat: SAY.dictation, satz: SAY.freeSentence }[mode];
   let pad = null; cleanup = () => pad && pad.destroy();
-  rounds(view, { title, items, key: "F:" + mode + lvl, p, render: (it, body, next) => {
+  rounds(view, { title, items, key: "F:" + mode + lvl, p, render: (it, body, next, ri) => {
     if (pad) pad.destroy();
     const stage = h("div", { class: "stage center" }); const tools = h("div", { class: "tools" }); const cmp = h("div", { class: "stage center" }); cmp.style.display = "none";
     const head = h("div", { class: "row center" }, h("span", { class: "pic-big" }, it.pic), spk(it.text, mode === "bild" ? "Tipp" : null));
@@ -2030,7 +2367,7 @@ Screens.free = (p, view) => {
       tries++;
       cmp.innerHTML = ""; cmp.style.display = "";
       wrapText(it.text, avail).forEach(t => { const m = textSvg(t, { lines: true }); m.style.height = clamp(window.innerWidth / 9, 54, 96) + "px"; m.style.maxWidth = "100%"; cmp.appendChild(m); });
-      cmp.appendChild(h("div", { class: "row center", style: { marginTop: "10px" } },
+      cmp.appendChild(h("div", { class: "row center cmp-row", style: { marginTop: "10px" } },
         h("button", { class: "btn green", onclick: e => { e.target.disabled = true; pad.locked = true; speak(SAY.compareOk); next(tries === 1 ? 3 : 2); } }, "👍 Stimmt!"),
         h("button", { class: "btn orange", onclick: () => { speak(SAY.compareFix); pad.clear(); cmp.style.display = "none"; } }, "✏️ Noch mal")));
       speak(SAY.compare);
@@ -2141,8 +2478,8 @@ Screens.swing = (p, view) => {
       const stars = offs <= 1 ? 3 : offs <= 4 ? 2 : 1;
       fb.className = "feedback good"; fb.textContent = praise(); speak(praise());
       const r = stage.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2);
-      if (round >= 2) { finishStep(p, "SW:" + sw.id, stars); tools.querySelector(".tools").appendChild(h("button", { class: "btn green big", onclick: () => { stage.remove(); tools.remove(); fb.remove(); say.remove(); endCard(view, { stars, p, again: () => go("swing", p) }); } }, "Weiter ›")); }
-      else tools.querySelector(".tools").appendChild(h("button", { class: "btn green big", onclick: start }, "Noch eine Reihe ›"));
+      if (round >= 2) { finishStep(p, "SW:" + sw.id, stars); tools.innerHTML = ""; tools.appendChild(h("div", { class: "tools" }, h("button", { class: "btn green big", onclick: () => { stage.remove(); tools.remove(); fb.remove(); say.remove(); endCard(view, { stars, p, again: () => go("swing", p) }); } }, "Weiter ›"))); }
+      else { tools.innerHTML = ""; tools.appendChild(h("div", { class: "tools" }, h("button", { class: "btn green big", onclick: start }, "Noch eine Reihe ›"))); }
     } }, padHooks({ onOff: () => { offs++; } })));
     stage.appendChild(pad.el); tools.appendChild(padTools(pad));
   };
@@ -2262,7 +2599,7 @@ function sheetSyl(lvl, o) {
       h("span", { style: { fontSize: "26pt" } }, w[1]), svg,
       h("span", { style: { marginLeft: "auto", border: "1.5px solid #555", borderRadius: "2mm", width: "9mm", height: "9mm", flex: "none" } })));
   });
-  return [sheetEl("Silbenbögen", "Sprich jedes Wort und schwinge die Silben. Zeichne die Bögen unter das Wort. Schreibe die Anzahl der Silben in das Kästchen." + (lvl >= 2 ? " Male in jeder Silbe den König (Selbstlaut) farbig an." : ""), grid)];
+  return [sheetEl("Silbenbögen", "Sprich jedes Wort und schwinge die Silben. Zeichne die Bögen unter das Wort. Schreibe die Anzahl der Silben in das Kästchen." + (lvl >= 2 ? " Male in jeder Silbe den Piloten (Selbstlaut) farbig an." : ""), grid)];
 }
 function makeSheets(cfg) {
   const o = { lin: cfg.lin || 1, bw: !!cfg.bw };
@@ -2347,7 +2684,7 @@ function tSheets(p, view) {
     extra.innerHTML = "";
     if (cfg.type === "letter") extra.appendChild(sel("Buchstabe", LETTERS.map(L => [L[1], hasUpper(L) ? L[0] + " " + L[1] : L[1]]), "k"));
     if (cfg.type === "swing") extra.appendChild(sel("Form", SWINGS.map(s => [s.id, s.name]), "id"));
-    if (cfg.type === "syl") extra.appendChild(sel("Schwierigkeit", [[1, "Klasse 1 (1–3 Silben)"], [2, "Klasse 2 (2–5 Silben, Silbenkönige)"]], "lvl"));
+    if (cfg.type === "syl") extra.appendChild(sel("Schwierigkeit", [[1, "Klasse 1 (1–3 Silben)"], [2, "Klasse 2 (2–5 Silben, Silben-Piloten)"]], "lvl"));
     if (cfg.type === "words") extra.appendChild(h("div", { class: "field" }, h("label", null, "Wörter oder kurze Sätze (mit Komma trennen)"),
       h("textarea", { rows: 2, oninput: e => { cfg.words = e.target.value.split(",").map(x => x.trim()).filter(Boolean).filter(x => [...x].every(c => c === " " || hasGlyph(c))); update(); } }, cfg.words.join(", "))));
   };
@@ -2514,7 +2851,7 @@ function askClass(then) {
   bg.appendChild(h("div", { class: "modal center-modal" }, lino(70),
     h("h2", null, "In welche Klasse gehst du?"),
     h("div", { class: "row center" }, [1, 2].map(k => h("button", { class: "btn big " + (k === 1 ? "" : "green"), onclick: () => pickK(k) }, "Klasse " + k)))));
-  document.body.appendChild(bg);
+  document.body.appendChild(bg); pushModal();
   speak(SAY.chooseClass);
 }
 
@@ -2522,20 +2859,16 @@ Screens.kids = (p, view) => {
   if (!Store.get("klasseSet", false)) { askClass(() => render("kids", p, false)); }
   const k = S.klasse;
   const nx = nextStation(k);
-  view.append(topbar("Mein Lernweg", { right: h("button", { class: "kbadge", onclick: () => askClass(() => render("kids", p, false)), "aria-label": "Klasse ändern" }, "Klasse " + k) }));
+  view.append(topbar("Mein Lernweg", { onBack: () => go("home"), right: h("div", { class: "row", style: { gap: "6px", flexWrap: "nowrap" } },
+    h("button", { class: "kbadge", onclick: () => askClass(() => render("kids", p, false)), "aria-label": "Klasse ändern" }, "Klasse " + k),
+    h("button", { class: "iconbtn", "aria-label": "Zur Startseite", title: "Zur Startseite", onclick: () => go("home") }, "🏠")) }));
   view.appendChild(linoSays(nx ? SAY.kidsHello : SAY.kidsAllDone));
   if (nx) view.appendChild(h("div", { class: "row center", style: { margin: "4px 0 16px" } },
     h("button", { class: "btn green big pulse-btn", onclick: () => goStation(nx.u, nx.si) }, "▶ Weiter lernen")));
-  const path = h("div", { class: "lpath" });
-  unitsOfClass(k).forEach((u, i) => {
-    const d = unitDone(u), all = u.steps.length, isNext = nx && nx.u === u;
-    path.appendChild(h("button", { class: "lstone" + (d === all ? " done" : "") + (isNext ? " next" : "") + (unitLater(u) ? " later" : ""), onclick: () => go("lesson", { id: u.id }) },
-      h("span", { class: "ln" }, d === all ? "✓" : String(i + 1)),
-      h("span", { class: "li" }, u.icon),
-      h("span", { class: "lt" }, u.title, h("small", null, unitLater(u) ? "Kommt später dran" : d === all ? "Geschafft!" : d ? d + " von " + all + " geschafft" : "")),
-      h("span", { class: "lbar" }, h("i", { style: { width: (d / all * 100) + "%" } }))));
-  });
-  view.appendChild(path);
+  const list = unitsOfClass(k);
+  const map = treasureMap({ k, units: list, nextIdx: nx ? list.indexOf(nx.u) : list.length, onPick: u => go("lesson", { id: u.id }) });
+  view.appendChild(map);
+  requestAnimationFrame(() => map._mount());
   view.appendChild(h("h3", { class: "sec-t" }, "Frei üben"));
   view.appendChild(h("div", { class: "mini-tiles" },
     [["✏️", "Buchstaben", "letters"], ["👏", "Silben", "silben"], ["📝", "Wörter", "words"], ["〰️", "Schwünge", "swings"], ["🏠", "Linienhaus", "house"]]
@@ -2568,7 +2901,7 @@ Screens.silben = (p, view) => {
     tile(svgArcs(), "Silbenbögen", null, () => go("sylSwing", { lvl: l }), "c1"),
     tile("🧩", "Silben legen", null, () => go("sylPuzzle", { lvl: l }), "c5"),
     k2 ? tile("✂️", "Wörter trennen", null, () => go("sylTrenn", { lvl: 2 }), "c2") : null,
-    k2 ? tile("👑", "Silbenkönige", null, () => go("sylKing", { lvl: 2 }), "c6") : null));
+    k2 ? tile("✈️", "Silben-Piloten", null, () => go("sylKing", { lvl: 2 }), "c6") : null));
   autoSay(SAY.silbenMenu);
 };
 function svgArcs() { return sv("svg", { viewBox: "0 0 130 40", style: "height:40px;width:auto" }, [0, 1, 2].map(j => sv("path", { d: `M${6 + j * 42} 8 Q${25 + j * 42} 44 ${44 + j * 42} 8`, fill: "none", stroke: j % 2 ? "#f29a00" : "#2f6fde", "stroke-width": 7, "stroke-linecap": "round" }))); }
@@ -2602,7 +2935,7 @@ function gate(then) {
     h("p", null, "Bitte rechne kurz:"),
     h("div", { class: "gate-q" }, a + " · " + b + " = ", inp),
     h("div", { class: "row center" }, h("button", { class: "btn ghost", onclick: () => bg.remove() }, "Abbrechen"), h("button", { class: "btn green", onclick: ok }, "Öffnen"))));
-  document.body.appendChild(bg);
+  document.body.appendChild(bg); pushModal();
   setTimeout(() => inp.focus(), 50);
 }
 
@@ -2621,9 +2954,11 @@ function gate(then) {
   } catch (e) {}
   const start = (location.hash || "").replace("#", "");
   const st = { name: Screens[start] ? start : "home", params: {} };
-  try { history.replaceState(st, ""); } catch (e) {}
+  // Schutz-Eintrag ganz unten; der erste echte Eintrag kommt erst mit der ersten Berührung
+  // (Chrome überspringt beim Zurückgehen Einträge, die ohne Berührung angelegt wurden)
+  try { history.replaceState({ guard: true }, ""); } catch (e) {}
   render(st.name, st.params, false);
-  document.addEventListener("pointerdown", () => ac(), { once: true });
+  document.addEventListener("pointerdown", () => { ac(); try { history.pushState(curScreen, ""); } catch (e) {} }, { once: true, capture: true });
 })();
 
 </script>
