@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-at2yClwPaaybKsHhd3A9f0lwqbMVPUhtWFKfHqSbfNM='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QHNtqhTFhv4FsoZ+4JXD+Jg0JWJKL5XTGSR6LsL/72U='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Schreiben üben zwischen den Linien – Druckschrift, Silbenbögen und Schwungübungen für Klasse 1 und 2.">
@@ -404,6 +404,21 @@ details.fold[open] summary::after { content: "▴"; }
 @keyframes light { 50% { fill: #fff3a8; } }
 .marks { transition: opacity .25s; } .marks.hide { opacity: 0; }
 .marks .resume { fill: none; stroke: #1f63d1; stroke-width: 4; stroke-dasharray: 5 5; transform-box: fill-box; transform-origin: center; animation: pulse 1.3s ease-in-out infinite; }
+/* Insel im Quer- und Hochformat */
+.tmap-wrap.landscape { max-width: min(100%, calc((100vh - 172px) * 1.5625)); }
+#app:has(.v-kids) { max-width: 1700px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .kids-head.landscape .say-row { display: none; }
+  .kids-head.landscape { justify-content: center; margin: 0 0 6px; }
+  .tmap-wrap.landscape { max-width: min(100%, calc((100vh - 142px) * 1.5625)); }
+}
+.tmap-wrap.portrait { max-width: 620px; }
+.kids-head { display: flex; align-items: center; gap: 14px; margin: 2px 0 12px; }
+.kids-head .say-row { flex: 1; margin: 0; }
+.kids-head.portrait { flex-direction: column; align-items: stretch; }
+.kids-head.portrait .btn { align-self: center; }
+.kids-head.landscape .bubble { padding: 8px 14px; font-size: 1rem; }
+@media (max-width: 600px) { .kids-head { flex-direction: column; align-items: stretch; } .kids-head .btn { align-self: center; } }
 
 </style>
 </head>
@@ -1658,6 +1673,20 @@ function smoothPath(pts) {
 }
 const MAP_PATH = smoothPath(MAP_WP);
 
+/* Zwei Inselformen: Hochformat (Handy, Tablet hoch) und Querformat (Tafel, Tablet quer, PC) */
+const MAP_LAYOUTS = {
+  portrait: { W: 600, H: 900, island: ISLAND, wp: MAP_WP, grass: [40, 56, .866], mountain: [178, 418], lake: [448, 548],
+    bushes: [[480, 470, .6], [300, 220, .6]], rocks: [[520, 700, .8]], palms: [[96, 712, .9, 1], [505, 612, .8, -1], [476, 256, .85, -1], [232, 150, .7, 1]],
+    boat: [70, 838], compass: [530, 826], waves: [[60, 80], [470, 60], [520, 300], [40, 270], [550, 520], [30, 860], [420, 870], [250, 50], [560, 760], [70, 620]] },
+  landscape: { W: 1000, H: 640,
+    island: "M112 500 C58 440 66 330 120 262 C176 192 250 132 372 118 C470 106 552 146 640 124 C742 98 862 126 916 212 C964 290 944 380 906 444 C866 512 790 556 680 546 C594 538 536 572 436 562 C330 552 238 576 176 548 C142 532 126 518 112 500 Z",
+    wp: [[160, 505], [280, 520], [390, 492], [360, 425], [250, 398], [232, 318], [318, 262], [420, 305], [500, 380], [612, 418], [722, 452], [826, 420], [858, 338], [778, 286], [686, 262], [704, 196], [800, 178]],
+    grass: [67, 44, .866], mountain: [560, 266], lake: [380, 182],
+    bushes: [[470, 470, .6], [736, 350, .55]], rocks: [[872, 470, .8]], palms: [[120, 470, .85, 1], [262, 168, .7, 1], [902, 300, .8, -1], [598, 545, .7, 1]],
+    boat: [72, 598], compass: [936, 574], waves: [[60, 80], [470, 48], [880, 56], [36, 300], [962, 350], [300, 604], [560, 612], [160, 40], [700, 36], [980, 150], [820, 606]] },
+};
+const mapLayout = () => (window.innerWidth >= window.innerHeight * 1.05 && window.innerWidth >= 640) ? "landscape" : "portrait";
+
 /* ---------- Zeichen-Bausteine ---------- */
 function palm(x, y, s = 1, flip = 1) {
   const g = sv("g", { transform: `translate(${x} ${y}) scale(${s * flip} ${s})`, class: "palm deco", "data-box": [x - 34 * s, y - 112 * s, x + 50 * s, y + 6].join(",") });
@@ -1736,8 +1765,10 @@ function chest(open) {
 const CHECK = "M-9 1 L-3 7 L10 -7";
 
 /* ---------- Karte ---------- */
-function treasureMap({ k, units, nextIdx, onPick }) {
+function treasureMap({ k, units, nextIdx, onPick, layout }) {
   const N = units.length;
+  const LY = MAP_LAYOUTS[layout || mapLayout()];
+  const MAP_W = LY.W, MAP_H = LY.H, ISL = LY.island, WP = LY.wp, PATHD = smoothPath(WP), [gTx, gTy, gS] = LY.grass;
   const svg = sv("svg", { viewBox: `0 0 ${MAP_W} ${MAP_H}`, class: "tmap", role: "img", "aria-label": "Schatzkarte mit den Lektionen" });
   const defs = sv("defs", null,
     sv("linearGradient", { id: "mSea", x1: 0, y1: 0, x2: 0, y2: 1 }, sv("stop", { offset: 0, "stop-color": "#9be0ee" }), sv("stop", { offset: 1, "stop-color": "#4fb0cc" })),
@@ -1746,38 +1777,38 @@ function treasureMap({ k, units, nextIdx, onPick }) {
     sv("radialGradient", { id: "mVig", cx: .5, cy: .5, r: .72 }, sv("stop", { offset: .62, "stop-color": "#7a4a14", "stop-opacity": 0 }), sv("stop", { offset: 1, "stop-color": "#7a4a14", "stop-opacity": .38 })),
     sv("filter", { id: "mShadow", x: "-30%", y: "-30%", width: "160%", height: "160%" }, sv("feDropShadow", { dx: 0, dy: 3, stdDeviation: 3, "flood-color": "#3b2a12", "flood-opacity": .3 })));
   const mask = sv("mask", { id: "mTrail", maskUnits: "userSpaceOnUse", x: 0, y: 0, width: MAP_W, height: MAP_H });
-  const revealPath = sv("path", { d: MAP_PATH, fill: "none", stroke: "#fff", "stroke-width": 24, "stroke-linecap": "round" });
+  const revealPath = sv("path", { d: PATHD, fill: "none", stroke: "#fff", "stroke-width": 24, "stroke-linecap": "round" });
   mask.appendChild(revealPath); defs.appendChild(mask);
   svg.appendChild(defs);
   // Pergament und Meer
   svg.appendChild(sv("rect", { x: 0, y: 0, width: MAP_W, height: MAP_H, rx: 26, fill: "#e8d2a2" }));
   svg.appendChild(sv("rect", { x: 14, y: 14, width: MAP_W - 28, height: MAP_H - 28, rx: 20, fill: "url(#mSea)" }));
   const waves = sv("g", { class: "waves", stroke: "#e9fbff", "stroke-width": 3, fill: "none", "stroke-linecap": "round", opacity: .55 });
-  [[60, 80], [470, 60], [520, 300], [40, 270], [550, 520], [30, 860], [420, 870], [250, 50], [560, 760], [70, 620]].forEach(([x, y]) => waves.appendChild(sv("path", { d: `M${x} ${y} q9 -7 18 0 q9 7 18 0` })));
+  LY.waves.forEach(([x, y]) => waves.appendChild(sv("path", { d: `M${x} ${y} q9 -7 18 0 q9 7 18 0` })));
   svg.appendChild(waves);
   // Insel: Flachwasser, Sand, Wiese
-  svg.appendChild(sv("path", { d: ISLAND, fill: "none", stroke: "#c6f1f7", "stroke-width": 50, opacity: .65, "stroke-linejoin": "round" }));
-  svg.appendChild(sv("path", { d: ISLAND, fill: "none", stroke: "#ffffff", "stroke-width": 16, opacity: .5, "stroke-linejoin": "round", class: "foam" }));
-  svg.appendChild(sv("path", { d: ISLAND, fill: "url(#mSand)" }));
-  const grassEl = sv("path", { d: ISLAND, fill: "url(#mGrass)", transform: "translate(40 56) scale(0.866)" }); svg.appendChild(grassEl);
+  svg.appendChild(sv("path", { d: ISL, fill: "none", stroke: "#c6f1f7", "stroke-width": 50, opacity: .65, "stroke-linejoin": "round" }));
+  svg.appendChild(sv("path", { d: ISL, fill: "none", stroke: "#ffffff", "stroke-width": 16, opacity: .5, "stroke-linejoin": "round", class: "foam" }));
+  svg.appendChild(sv("path", { d: ISL, fill: "url(#mSand)" }));
+  const grassEl = sv("path", { d: ISL, fill: "url(#mGrass)", transform: `translate(${gTx} ${gTy}) scale(${gS})` }); svg.appendChild(grassEl);
 
-  svg.appendChild(mountain(178, 418));
-  svg.appendChild(lake(448, 548));
-  [[480, 470, .6], [300, 220, .6]].forEach(([x, y, s]) => svg.appendChild(bush(x, y, s)));
-  [[520, 700, .8]].forEach(([x, y, s]) => svg.appendChild(rock(x, y, s)));
-  [[96, 712, .9, 1], [505, 612, .8, -1], [476, 256, .85, -1], [232, 150, .7, 1]].forEach(([x, y, s, f]) => svg.appendChild(palm(x, y, s, f)));
-  svg.appendChild(boat(70, 838));
-  svg.appendChild(compass(530, 826));
+  svg.appendChild(mountain(...LY.mountain));
+  svg.appendChild(lake(...LY.lake));
+  LY.bushes.forEach(([x, y, s]) => svg.appendChild(bush(x, y, s)));
+  LY.rocks.forEach(([x, y, s]) => svg.appendChild(rock(x, y, s)));
+  LY.palms.forEach(([x, y, s, f]) => svg.appendChild(palm(x, y, s, f)));
+  svg.appendChild(boat(...LY.boat));
+  svg.appendChild(compass(...LY.compass));
   svg.appendChild(sv("rect", { x: 14, y: 14, width: MAP_W - 28, height: MAP_H - 28, rx: 20, fill: "url(#mVig)", "pointer-events": "none" }));
   svg.appendChild(sv("rect", { x: 7, y: 7, width: MAP_W - 14, height: MAP_H - 14, rx: 23, fill: "none", stroke: "#a8763f", "stroke-width": 5 }));
   svg.appendChild(sv("rect", { x: 17, y: 17, width: MAP_W - 34, height: MAP_H - 34, rx: 18, fill: "none", stroke: "#a8763f", "stroke-width": 1.4, opacity: .7 }));
   // Weg: zukünftiger Teil gepunktet, gegangener Teil kräftig gestrichelt (wird über die Maske freigelegt)
-  const pathEl = sv("path", { d: MAP_PATH, fill: "none", stroke: "#8b5a2b", "stroke-width": 4, "stroke-dasharray": "1 13", "stroke-linecap": "round", opacity: .55 });
+  const pathEl = sv("path", { d: PATHD, fill: "none", stroke: "#8b5a2b", "stroke-width": 4, "stroke-dasharray": "1 13", "stroke-linecap": "round", opacity: .55 });
   svg.appendChild(pathEl);
-  const trail = sv("path", { d: MAP_PATH, fill: "none", stroke: "#a0461f", "stroke-width": 7, "stroke-dasharray": "16 11", "stroke-linecap": "round", mask: "url(#mTrail)" });
+  const trail = sv("path", { d: PATHD, fill: "none", stroke: "#a0461f", "stroke-width": 7, "stroke-dasharray": "16 11", "stroke-linecap": "round", mask: "url(#mTrail)" });
   svg.appendChild(trail);
   // X und Truhe
-  const end = MAP_WP[MAP_WP.length - 1];
+  const end = WP[WP.length - 1];
   svg.appendChild(sv("g", { transform: `translate(${end[0]} ${end[1]})` },
     sv("path", { d: "M-18 -14 L18 14 M18 -14 L-18 14", stroke: "#b23a1f", "stroke-width": 9, "stroke-linecap": "round" })));
   const chestG = sv("g", { transform: `translate(${end[0] + 46} ${end[1] - 18})`, filter: "url(#mShadow)" }, chest(nextIdx >= N));
@@ -1788,16 +1819,17 @@ function treasureMap({ k, units, nextIdx, onPick }) {
   const linoG = sv("g", { class: "map-lino", filter: "url(#mShadow)" }); svg.appendChild(linoG);
   const inner = sv("g", { class: "map-lino-in" }, linoShapes(nextIdx >= N ? "wow" : "happy")); linoG.appendChild(inner);
 
-  const wrap = h("div", { class: "tmap-wrap" }, svg);
+  const wrap = h("div", { class: "tmap-wrap " + (layout || mapLayout()) }, svg);
   // Positionen erst messbar, wenn das SVG im Dokument ist
   wrap._mount = () => {
     const L = pathEl.getTotalLength();
     const at = i => i < 0 ? 0 : i >= N ? L : L * (i + 1) / (N + 1);   // -1 = Start am Boot, N = Schatz
     const P = len => { const p = pathEl.getPointAtLength(clamp(len, 0, L)); return [p.x, p.y]; };
-    const onGrass = (px, py) => { try { const pt = svg.createSVGPoint(); pt.x = (px - 40) / 0.866; pt.y = (py - 56) / 0.866; return grassEl.isPointInFill ? grassEl.isPointInFill(pt) : true; } catch (e) { return true; } };
+    const onGrass = (px, py) => { try { const pt = svg.createSVGPoint(); pt.x = (px - gTx) / gS; pt.y = (py - gTy) / gS; return grassEl.isPointInFill ? grassEl.isPointInFill(pt) : true; } catch (e) { return true; } };
     const taken = units.map((u, i) => { const [x, y] = P(at(i)); return [x - 34, y - 34, x + 34, y + 34]; });
-    const end2 = MAP_WP[MAP_WP.length - 1]; taken.push([end2[0] - 24, end2[1] - 60, end2[0] + 90, end2[1] + 24]);
-    taken.push([178 - 92, 418 - 126, 178 + 92, 418 + 8], [448 - 70, 548 - 42, 448 + 70, 548 + 42]);   // Berg und See
+    const end2 = WP[WP.length - 1]; taken.push([end2[0] - 24, end2[1] - 60, end2[0] + 90, end2[1] + 24]);
+    const [mtx, mty] = LY.mountain, [lkx, lky] = LY.lake;
+    taken.push([mtx - 92, mty - 126, mtx + 92, mty + 8], [lkx - 70, lky - 42, lkx + 70, lky + 42]);   // Berg und See
     // Wahrzeichen zuerst platzieren (links oder rechts neben dem Stein), damit die Schilder ausweichen
     const lmPos = units.map((u, i) => {
       const [x, y] = P(at(i));
@@ -1821,7 +1853,7 @@ function treasureMap({ k, units, nextIdx, onPick }) {
     svg.querySelectorAll(".deco").forEach(d => { const b = d.getAttribute("data-box").split(",").map(Number); if (taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) d.remove(); });
     units.forEach((u, i) => {
       const [x, y] = P(at(i)), d = unitDone(u), all = u.steps.length, done = d === all, isNext = i === nextIdx;
-      const right = x < 300;
+      const right = x < MAP_W / 2;
       const g = sv("g", { class: "mstation" + (done ? " done" : "") + (isNext ? " next" : ""), transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, tabindex: 0, role: "button", "aria-label": "Lektion " + (i + 1) + ": " + u.title });
       if (isNext) g.appendChild(sv("circle", { r: 33, class: "ring" }));
       g.appendChild(sv("circle", { r: 25, class: "stone" }));
@@ -3119,13 +3151,19 @@ Screens.kids = (p, view) => {
   view.append(topbar("Mein Lernweg", { onBack: () => go("home"), right: h("div", { class: "row", style: { gap: "6px", flexWrap: "nowrap" } },
     h("button", { class: "kbadge", onclick: () => askClass(() => render("kids", p, false)), "aria-label": "Klasse ändern" }, "Klasse " + k),
     h("button", { class: "iconbtn", "aria-label": "Zur Startseite", title: "Zur Startseite", onclick: () => go("home") }, "🏠")) }));
-  view.appendChild(linoSays(nx ? SAY.kidsHello : SAY.kidsAllDone));
-  if (nx) view.appendChild(h("div", { class: "row center", style: { margin: "4px 0 16px" } },
-    h("button", { class: "btn green big pulse-btn", onclick: () => nx.si === 0 ? go("lesson", { id: nx.u.id }) : goStation(nx.u, nx.si) }, "▶ Weiter lernen")));
+  const layout = mapLayout();
+  // Kopf: Lino + „Weiter lernen“ in einer Zeile (spart im Querformat Platz)
+  const say = linoSays(nx ? SAY.kidsHello : SAY.kidsAllDone, { size: layout === "landscape" ? 48 : 62 });
+  const goBtn = nx ? h("button", { class: "btn green big pulse-btn", onclick: () => nx.si === 0 ? go("lesson", { id: nx.u.id }) : goStation(nx.u, nx.si) }, "▶ Weiter lernen") : null;
+  view.appendChild(h("div", { class: "kids-head " + layout }, say, goBtn));
   const list = unitsOfClass(k);
-  const map = treasureMap({ k, units: list, nextIdx: nx ? list.indexOf(nx.u) : list.length, onPick: u => go("lesson", { id: u.id }) });
+  const map = treasureMap({ k, units: list, nextIdx: nx ? list.indexOf(nx.u) : list.length, onPick: u => go("lesson", { id: u.id }), layout });
   view.appendChild(map);
   requestAnimationFrame(() => map._mount());
+  // Gerät gedreht / Fenster verändert: passende Insel neu zeichnen
+  const onResize = () => { if (mapLayout() !== layout) render("kids", p, false); };
+  window.addEventListener("resize", onResize);
+  cleanup = () => window.removeEventListener("resize", onResize);
   view.appendChild(h("h3", { class: "sec-t" }, "Frei üben"));
   view.appendChild(h("div", { class: "mini-tiles" },
     [["✏️", "Buchstaben", "letters"], ["👏", "Silben", "silben"], ["📝", "Wörter", "words"], ["〰️", "Schwünge", "swings"], ["🏠", "Linienhaus", "house"]]
