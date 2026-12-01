@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QHNtqhTFhv4FsoZ+4JXD+Jg0JWJKL5XTGSR6LsL/72U='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pUJPZS6bwh0HVl8MLv/8g/HfZmTYbQPA+X95qcaqUmA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; media-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Schreiben üben zwischen den Linien – Druckschrift, Silbenbögen und Schwungübungen für Klasse 1 und 2.">
@@ -3003,7 +3003,7 @@ function tLetters(p, view) {
   };
   const link = () => "https://" + SITE_URL + "/?b=" + encodeURIComponent(LETTERS.map(L => L[1]).filter(k => sel.has(k)).join("")) + "&k=" + S.klasse;
   box.append(h("h3", null, "Welche Buchstaben kennt das Kind schon?"),
-    h("p", null, "Tippe die Buchstaben an, die schon im Unterricht dran waren. Die Kinder üben dann nur mit diesen Buchstaben und Wörtern. Die Auswahl wird sofort gespeichert."),
+    h("p", null, "Tippe die Buchstaben an, die schon im Unterricht dran waren. Unter „Frei üben“ sehen die Kinder dann nur diese Buchstaben und passende Wörter. Die Inselreise bleibt immer gleich. Die Auswahl wird sofort gespeichert."),
     h("div", { class: "row", style: { marginBottom: "8px" } },
       h("button", { class: "btn ghost small", onclick: () => { sel = new Set(LETTERS.map(L => L[1])); draw(); } }, "Alle"),
       LG.slice(0, 4).map((g, i) => h("button", { class: "btn ghost small", onclick: () => { sel = new Set(LG.slice(0, i + 1).flat()); draw(); } }, "bis " + g[g.length - 1].toUpperCase()))),
@@ -3131,8 +3131,6 @@ function nextStation(k) {
   return null;
 }
 const goStation = (u, si) => { const s = u.steps[si]; go(s.s, Object.assign({}, s.p, { unit: u.id, si })); };
-/* Lektion enthält Buchstaben, die das Kind noch nicht kennt? */
-const unitLater = u => u.steps.some(s => s.s === "letter" && !letterOpen(s.p.k));
 
 function askClass(then) {
   const bg = h("div", { class: "modal-bg" });
